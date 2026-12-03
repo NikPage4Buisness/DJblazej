@@ -32,7 +32,7 @@ Wynik w `wordpress/dist/`:
 
 1. Rozpakuj `djblazej-hosting.zip` na komputerze. **Wgraj całą zawartość przez FTP do katalogu domeny** (zwykle `public_html`), razem z plikiem
    `.htaccess` (jest ukryty, upewnij się, że program FTP pokazuje ukryte pliki).
-   W katalogu mają się znaleźć: `index.php`, `.htaccess`, `robots.txt`, `sitemap.xml`, `cms/`, `theme/`, `data/`, `uploads/`.
+   W katalogu mają się znaleźć: `index.php`, `.htaccess`, `robots.txt`, `favicon.ico`, `cms/`, `theme/`, `data/`, `uploads/`.
 2. Otwórz `https://twoja-domena.pl/`. Strona powinna wyglądać tak jak w podglądzie.
 3. Otwórz `https://twoja-domena.pl/admin`. Zobaczysz „Pierwsze uruchomienie”. Wpisz **kod instalacyjny** z pliku `KOD-INSTALACYJNY.txt`,
    wybierz login i hasło (co najmniej 10 znaków) i kliknij „Załóż konto”. Konto zakłada się raz, kod przestaje wtedy działać.
@@ -73,8 +73,13 @@ Przy pierwszej wizycie, chwilę po załadowaniu strony, w rogu pojawia się mini
 Działa to na wszystkich sześciu stronach i na zwykłym hostingu, i w WordPressie (plik `js/consent.js`).
 
 - Wybór zapisuje się we własnym cookie `bb_consent` na 12 miesięcy (cookie niezbędne: zapamiętuje ustawienia prywatności). Odwiedzający może zmienić zdanie przyciskiem **„Ustawienia cookies”** w stopce każdej strony.
-- **Dziś strona nie ładuje żadnych opcjonalnych narzędzi** (statystyk, reklam, pikseli), więc odrzucenie niczego nie wyłącza. Pasek jest gotowy na ich dodanie: kod narzędzia wstawia się wtedy tak, żeby ruszał dopiero po zgodzie:
-  `BBConsent.onAccept(function () { ...kod narzędzia... });` (pomocnicze: `BBConsent.accepted()` i `BBConsent.get()`; po każdym wyborze idzie też zdarzenie `bb:consent`).
+- **Google Tag Manager** (kontener z `wordpress/seo.mjs`) ładuje się na każdej stronie w trybie zgody Google (Consent Mode v2): domyślnie wszystkie zgody
+  analityczne i reklamowe są **odmówione**, a po kliknięciu „Akceptuję” strona zmienia je na udzielone (i z powrotem po „Odrzucam”). Przy każdym wyborze idzie do GTM
+  zdarzenie `bb_consent_update` (pole `bb_consent`: `accepted` albo `rejected`), a kliknięcia w telefon i e-mail jako `click_phone` i `click_email`.
+  **Tagi w GTM muszą korzystać z tych zgód** (ustawienia zgody tagu w GTM; tagi Google robią to same): to zadanie osoby, która konfiguruje GTM.
+  Zalogowany użytkownik edytora nie ładuje GTM (jego wizyty nie psują statystyk).
+- Własny kod spoza GTM wstawia się tak, żeby ruszał dopiero po zgodzie: `BBConsent.onAccept(function () { ...kod narzędzia... });`
+  (pomocnicze: `BBConsent.accepted()` i `BBConsent.get()`; po każdym wyborze idzie też zdarzenie `bb:consent`).
 - Zalogowany użytkownik edytora nie widzi paska automatycznie (przeszkadzałby w edycji), a w oknie prywatnym i u odwiedzających pokazuje się normalnie.
 - Tekst paska jest w `js/consent.js` (zmienia się w kodzie, nie w edytorze treści).
 - Polityka prywatności (skopiowana ze starej strony) mówi o trzech możliwościach: zaakceptować wszystko, odrzucić wszystko i wybrać kategorie. Pasek daje dwie pierwsze; gdy pojawią się narzędzia opcjonalne, warto dodać wybór kategorii i zaktualizować politykę.
@@ -88,8 +93,8 @@ Obie strony są przeniesione ze starej strony i mają ten sam adres co tam, wię
   Dodawanie i usuwanie całych opinii nie jest jeszcze w edytorze: robi się to w kodzie (`referencje-dj-blazej/index.html`) i wgrywa aktualizację.
   Z opinii pominięto jeden dokładny duplikat (Paulina i Krzysztof), a jedna opinia nie ma podpisu, tak jak na starej stronie.
 - `/polityka-prywatnosci-i-plikow-cookies/`: tekst skopiowany bez zmian ze starej strony (stan z 15 lipca 2026 r.), w tym tabela celów przetwarzania, która na telefonie zamienia się w karty.
-  Wszystkie akapity, nagłówki i komórki tabeli można poprawiać w edytorze. **Treść wymaga przeglądu**: opisuje m.in. formularz kontaktowy, narzędzia analityczne i panel zgody na cookies,
-  których nowa strona nie ma (jest tylko poczta, telefon i linki do mediów społecznościowych).
+  Wszystkie akapity, nagłówki i komórki tabeli można poprawiać w edytorze. **Treść wymaga przeglądu**: opisuje m.in. formularz kontaktowy, którego nowa strona
+  na razie nie ma (jest poczta, telefon i linki do mediów społecznościowych), a narzędzia analityczne (GTM) i pasek zgody na cookies trzeba opisać tak, jak działają teraz.
 
 Linki do obu stron są w stopce każdej strony. **Referencje** mają też skrót w menu: na stronie głównej w górnym pasku, w menu w sekcji głównej i w sekcji skrótów
 (górny pasek ma układ 3 + 3: Home, O mnie, Oferta | Portfolio, Referencje, Kontakt), a na podstronach obok „Strona główna”; są też w bloku „Zobacz też” na podstronach oferty.
@@ -102,9 +107,13 @@ Strona nie traci pozycji w Google, jeśli stare adresy kierują (kodem 301) na o
 - strony: `/oferta-weselna/` → `/wedding/`, `/oferta-studniowkowa/` → `/studniowki/`, `/oferta-eventy/` → `/eventy/`, `/portfolio-zdjecia/` i `/portfolio-video/` → `/#portfolio`, `/kontak-dj-blazej/` → `/#kontakt`, `/oferta-2/` → `/#oferta`; strony `/referencje-dj-blazej/` i `/polityka-prywatnosci-i-plikow-cookies/` istnieją w nowym serwisie pod tym samym adresem, więc nie potrzebują przekierowania,
 - wpisy starego bloga: wesela → `/wedding/`, imprezy → `/eventy/`, studniówki → `/studniowki/` (adres `/eventy/` jest taki sam jak nowa strona i działa sam),
 - kategorie i tagi: według tematu (80 tagów → wesele, 23 → eventy, 8 → studniówki, 18 ogólnych → strona główna),
-- stare mapy witryny (`/sitemap_index.xml` itd.) → `/sitemap.xml`; `/sitemap.xml` zostaje tym samym adresem, który stara strona podawała w `robots.txt`, więc Search Console go nie zgubi.
+- stare mapy witryny (`/sitemap_index.xml` itd.) → `/sitemap.xml`; `/sitemap.xml` zostaje tym samym adresem, który stara strona podawała w `robots.txt`, więc Search Console go nie zgubi,
+- adresy z wytycznych SEO: `/oferta/`, `/portfolio/`, `/aktualnosci/` → `/`; `/kontakt/` → `/#kontakt`; `/the-gentleman/`, `/saksofonista-na-przyjeciu-weselnym/`, `/duet-saksofonistek/`,
+  `/profesjonalny-dj-weselu/`, `/atrakcje-na-weselach/pierwszy-taniec/` → `/wedding/`; `/monika-pawel/` → `/referencje-dj-blazej/`,
+- pliki starej strony `/wp-content/uploads/...` (stare zdjęcia, do których mogą prowadzić linki z zewnątrz) → `/`.
 
-Działa to w `index.php` (nie w `.htaccess`), więc nie zależy od ustawień serwera. Zapytanie z `?utm_...` też jest obsługiwane (zapytanie się nie przenosi). Adresów, których nie ma na liście (np. `/wp-content/uploads/...`, pliki starych zdjęć), nie da się sensownie zastąpić: dostają zwykłe 404.
+Każde przekierowanie prowadzi od razu do strony docelowej (bez łańcuchów). Działa to w `index.php` (nie w `.htaccess`), więc nie zależy od ustawień serwera. Zapytanie z `?utm_...` też jest obsługiwane (zapytanie się nie przenosi).
+Adres strony bez ukośnika na końcu (np. `/eventy?utm_source=fb`) przekierowuje na `/eventy/?utm_source=fb` razem z parametrami, a `/index.php` na `/` (żeby strona główna nie miała drugiego adresu w Google).
 Żeby zmienić listę, edytuj `wordpress/redirects.mjs` i zbuduj paczkę ponownie: skrypt budujący sprawdza, że każdy cel istnieje w nowym serwisie.
 
 Do tego paczka przekierowuje wariant domeny z `www` na adres docelowy (`SITE_URL`, domyślnie `https://djblazej.pl`), a `.htaccess` wymusza `https`.
@@ -124,6 +133,8 @@ Różnice względem WordPressa:
 ## Aktualizacja strony (nowa wersja projektu)
 
 1. Zbuduj paczkę: `node wordpress/build-standalone.mjs`.
+   **Przed wgraniem porównaj pliki na serwerze z repozytorium** (`theme/`, `cms/`, `index.php`, `.htaccess`): jeśli ktoś zmienił coś ręcznie na serwerze
+   (np. dopisał kod GTM do szablonu), aktualizacja to nadpisze. Takie zmiany trzeba najpierw przenieść do projektu (GTM jest już w `wordpress/seo.mjs`).
 2. Wgraj zawartość `djblazej-hosting-aktualizacja.zip` na hosting **z nadpisaniem** istniejących plików. Ta paczka celowo nie ma folderów `data/` i `uploads/`,
    więc zmiany klienta (teksty, zdjęcia, galerie, konto) zostają.
 3. Po aktualizacji odśwież stronę z Ctrl+F5. Jeśli w nowej wersji zmieniły się teksty w projekcie, zmiany klienta dla tych tekstów mogą przestać obowiązywać
@@ -131,8 +142,12 @@ Różnice względem WordPressa:
 
 ## Mapa strony (sitemap.xml) i robots.txt
 
-Paczka ma dwa pliki dla wyszukiwarek, tworzone przy budowaniu: `sitemap.xml` (lista stron do zaindeksowania) i `robots.txt` (wskazuje mapę).
+`robots.txt` (wskazuje mapę) powstaje przy budowaniu paczki, a mapę strony `/sitemap.xml` (lista stron do zaindeksowania z datami ostatnich zmian) tworzy na bieżąco `index.php`.
+Stary plik `sitemap.xml` z poprzednich wersji paczki można usunąć z serwera (`.htaccess` i tak kieruje ten adres do `index.php`).
 
+- Data zmiany strony (`lastmod`) to późniejsza z dwóch: ostatni commit z plikiem tej strony w repozytorium (a gdy plik ma niezapisane zmiany: czas budowania paczki)
+  albo ostatni zapis w edytorze, który zmienił coś na tej stronie (tekst, zdjęcie, link, galeria). Tekst wspólny dla kilku stron (np. menu) oznacza zmianę na każdej z nich,
+  a zapis bez zmiany treści nie zmienia daty. Przywrócenie wersji z historii zmian też ustawia datę stronom, których dotyczy.
 - Adres w mapie to domyślnie `https://djblazej.pl`. Inny (np. z `www`) ustawia się przy budowaniu paczki:
   `SITE_URL=https://www.djblazej.pl node wordpress/build-standalone.mjs` (w PowerShellu: `$env:SITE_URL='https://www.djblazej.pl'; node wordpress/build-standalone.mjs`).
   Adres musi być taki, pod jakim strona naprawdę działa (z `www` albo bez, z `https`).
@@ -140,7 +155,30 @@ Paczka ma dwa pliki dla wyszukiwarek, tworzone przy budowaniu: `sitemap.xml` (li
   Po akceptacji treści wystarczy usunąć tę linię z HTML i zbudować paczkę jeszcze raz: podstrona sama pojawi się w mapie.
 - Po wdrożeniu na docelową domenę: w Google Search Console dodaj usługę dla domeny, wejdź w „Mapy witryn” i wpisz `sitemap.xml`.
 - Panel `/admin` ma własny `noindex`, więc nie trafia do wyszukiwarki (nie blokujemy go w `robots.txt`, żeby wyszukiwarka mogła ten znacznik odczytać).
-- Mapa nie ma dat modyfikacji. Strona jest mała i rzadko zmienia adresy, a błędne daty szkodzą bardziej niż ich brak.
+
+## SEO: canonical, podgląd w mediach społecznościowych, dane strukturalne, szybkość
+
+Ustawienia są w `wordpress/seo.mjs` (dane firmy, identyfikator GTM, obrazki podglądu i nazwy usług), a tytuły i opisy stron w `<title>` i `<meta name="description">` plików HTML.
+Przy budowaniu paczki trafiają do `cms/seo-data.php`, a `cms/seo.php` wstawia je do każdej strony:
+
+- **canonical** z adresem strony (bez parametrów typu `?utm_source`), więc wszystkie warianty adresu liczą się w Google jako jedna strona,
+- **Open Graph i Twitter** (tytuł, opis, obrazek 1200 × 630 z `assets/og/`): ładny podgląd linku na Facebooku, Messengerze, WhatsAppie i w innych serwisach,
+- **dane strukturalne JSON-LD**: firma (EntertainmentBusiness: nazwa, adres w Sochaczewie, obszar Warszawa i województwo mazowieckie, telefon, e-mail, logo,
+  profile społecznościowe) na każdej stronie, WebSite na stronie głównej i Service na stronach Wedding, Eventy i Studniówki. Bez ocen gwiazdkowych:
+  Google nie pokazuje ich dla opinii wystawianych sobie samemu na własnej stronie,
+- **Google Tag Manager** w nagłówku i zaraz po `<body>` (opis zgód wyżej, w „Zgoda na cookies”). Inny kontener: `GTM_ID=GTM-XXXX node wordpress/build-standalone.mjs`,
+  bez GTM: `GTM_ID= node wordpress/build-standalone.mjs`.
+
+Szybkość i porządek:
+
+- czcionki Montserrat i Lora są na serwerze strony (`assets/fonts/`, tylko znaki łacińskie z polskimi), bez pobierania z Google Fonts; główna czcionka jest wczytywana z wyprzedzeniem,
+- `css/style.css` w paczce jest zminifikowany (ok. 30% mniej), a style i skrypty mają w adresie wersję pliku (`?v=...`), więc przeglądarka trzyma je rok i pobiera nowe tylko po zmianie,
+- ikona strony (`favicon.ico`, ikony 192 px i Apple), opisy logo i przycisków galerii dla czytników ekranu, w stopce każdej strony dane firmy (NAP) i linki do trzech usług,
+- `.htaccess`: kompresja, pamięć podręczna, nagłówki bezpieczeństwa (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) i HSTS (przeglądarka przez rok łączy się tylko przez https).
+
+Obrazki podglądu (`assets/og/*.jpg`) i ikony (`assets/icons/`) są w repozytorium; po zmianie zdjęcia na stronie obrazek podglądu trzeba podmienić osobno (to plik, nie element edytora).
+Sprawdzenie po wdrożeniu: [Test wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) dla strony głównej i jednej usługi oraz
+[Sharing Debugger Facebooka](https://developers.facebook.com/tools/debug/) dla podglądu linku.
 
 ## Kopia zapasowa
 
@@ -174,6 +212,7 @@ ich zawartość nie wyjdzie na zewnątrz.
   (tylko http, https, mailto, tel i adresy w obrębie strony), opisy zabezpieczone przed wstrzyknięciem kodu.
 - Wgrywane pliki są sprawdzane i zapisywane od nowa (tylko JPG, PNG, WebP), pod losowymi nazwami, a w `uploads/` skrypty nie mogą się wykonywać.
 - Dane leżą w plikach poza dostępem z sieci. Odwiedzający nigdy nie dostają kodu edytora ani danych galerii.
+- Nagłówki bezpieczeństwa w `.htaccess`: strona nie da się osadzić w ramce na obcej stronie, przeglądarka nie zgaduje typów plików, adres strony nie wycieka w pełni do innych serwisów, a HSTS wymusza https.
 
 ## Jeśli coś nie działa
 

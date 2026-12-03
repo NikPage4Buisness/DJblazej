@@ -7,9 +7,11 @@
  * Zasady:
  *  - adresy zapisujemy małymi literami, z ukośnikiem na końcu (poza plikami, np. /sitemap_index.xml); wielkość liter i brak
  *    ukośnika w żądaniu nie mają znaczenia,
- *  - cel to adres strony nowego serwisu: /, /eventy/, /studniowki/, /wedding/ albo /sitemap.xml, ewentualnie z kotwicą (/#portfolio);
+ *  - cel to adres strony nowego serwisu: /, /eventy/, /studniowki/, /wedding/, /referencje-dj-blazej/ albo /sitemap.xml, ewentualnie z kotwicą (/#portfolio);
  *    skrypt budujący sprawdza to i przerywa, gdy cel nie istnieje,
  *  - adresów, które są stronami nowego serwisu (np. /eventy/), tu nie wpisujemy: działają same,
+ *  - bez łańcuchów: cel jest zawsze stroną (200), nie kolejnym przekierowaniem; przy zmianie adresu strony (np. /wedding/ na /wesela/)
+ *    trzeba zmienić tu wszystkie cele na nowy adres,
  *  - wyrażenia w "rules" sprawdzane są po kolei, pierwsze pasujące wygrywa; piszemy je prostą składnią (bez lookbehind),
  *    bo działają i w JavaScripcie (test przy budowie), i w PHP (PCRE).
  */
@@ -24,6 +26,18 @@ export const exact = {
   '/portfolio-video/': '/#portfolio',
   '/kontak-dj-blazej/': '/#kontakt', // tak, z literówką: tak brzmiał stary adres
   // /referencje-dj-blazej/ i /polityka-prywatnosci-i-plikow-cookies/ mają w nowym serwisie strony pod tym samym adresem, więc nie wymagają wpisu
+
+  /* --- adresy spoza map witryny starej strony (archiwum web.archive.org, wytyczne SEO z 22.11.2026); /oferta/ miała wyświetlenia w Google --- */
+  '/oferta/': '/',
+  '/kontakt/': '/#kontakt',
+  '/portfolio/': '/',
+  '/aktualnosci/': '/',
+  '/the-gentleman/': '/wedding/',
+  '/saksofonista-na-przyjeciu-weselnym/': '/wedding/',
+  '/duet-saksofonistek/': '/wedding/',
+  '/profesjonalny-dj-weselu/': '/wedding/',
+  '/atrakcje-na-weselach/pierwszy-taniec/': '/wedding/',
+  '/monika-pawel/': '/referencje-dj-blazej/',
 
   /* --- wpisy starego bloga (2018-2019) --- */
   '/dj-na-wesele/': '/wedding/',
@@ -73,5 +87,7 @@ export const rules = [
   { match: '^/(?:category|tag)/.*(?:event|imprez|firmow|urodzin|wydarzen)', to: '/eventy/' },
   { match: '^/(?:category|tag)/.*(?:wesel|slub|mlod|taniec|dekorac|saksofon|zespol|espol|swiat|swietl|bank|baniek|mydlan|efekt|specjakn|targi|sali|repertuar|scenariusz|przygotowan|przyjec|utwor|oblok|lod)', to: '/wedding/' },
   { match: '^/(?:category|tag|author|page)/', to: '/' },
-  { match: '^/(?:[^/]+/)*feed/', to: '/' }
+  { match: '^/(?:[^/]+/)*feed/', to: '/' },
+  /* dawne zdjęcia z WordPressa (/wp-content/uploads/...): na stronę główną zamiast błędu 404 */
+  { match: '^/wp-content/uploads/', to: '/' }
 ];

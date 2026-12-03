@@ -137,7 +137,17 @@ function bb_history_restore( $file ) {
 			if ( false === $raw || 0 !== strpos( $raw, BB_GUARD ) || ! is_array( json_decode( substr( $raw, strlen( BB_GUARD ) ), true ) ) ) {
 				return false;
 			}
+			$current = bb_data_read( 'options' );
 			bb_snapshot( 'options' );
+			if ( function_exists( 'bb_seo_track_changes' ) ) {
+				/* przywrócenie starszej wersji to też zmiana stron: daty zmian (mapa strony) nie cofają się razem z treścią */
+				$restored                     = json_decode( substr( $raw, strlen( BB_GUARD ) ), true );
+				$restored['bb_page_modified'] = isset( $current['bb_page_modified'] ) ? $current['bb_page_modified'] : array();
+				foreach ( array( 'bb_text_overrides', 'bb_img_overrides', 'bb_link_overrides', 'bb_galleries' ) as $k ) {
+					bb_seo_track_changes( $restored, $k, isset( $current[ $k ] ) ? $current[ $k ] : null, isset( $restored[ $k ] ) ? $restored[ $k ] : null );
+				}
+				return bb_data_write( 'options', $restored );
+			}
 			return false !== @file_put_contents( bb_data_path( 'options' ), $raw );
 		}
 	);
@@ -155,6 +165,9 @@ function update_option( $key, $value, $autoload = null ) {
 		function () use ( $key, $value ) {
 			$all = bb_data_read( 'options' );
 			bb_snapshot( 'options' );
+			if ( function_exists( 'bb_seo_track_changes' ) ) {   // data zmiany strony do mapy strony (cms/seo.php)
+				bb_seo_track_changes( $all, $key, array_key_exists( $key, $all ) ? $all[ $key ] : null, $value );
+			}
 			$all[ $key ] = $value;
 			return bb_data_write( 'options', $all );
 		}

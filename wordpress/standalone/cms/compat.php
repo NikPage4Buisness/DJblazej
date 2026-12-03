@@ -139,6 +139,11 @@ function wp_head() {
 	do_action( 'wp_head' );
 }
 
+/** Kod zaraz po <body> (szablony wywołują wp_body_open(), np. GTM dla przeglądarek bez JavaScriptu, cms/seo.php). */
+function wp_body_open() {
+	do_action( 'wp_body_open' );
+}
+
 function wp_footer() {
 	do_action( 'wp_footer' );
 	foreach ( $GLOBALS['bb_scripts'] as $handle => $script ) {
@@ -392,3 +397,4 @@ function bb_extra_editor_config() {
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/rest.php';
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/seo.php';

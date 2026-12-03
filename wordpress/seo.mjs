@@ -1,0 +1,47 @@
+/*
+ * Dane SEO strony na hostingu (wersja bez WordPressa): firma, Google Tag Manager i ustawienia podstron.
+ *
+ * Z tych danych skrypt budujący paczkę (wordpress/build-standalone.mjs) tworzy cms/seo-data.php, a cms/seo.php dopisuje
+ * na każdej stronie: adres kanoniczny (canonical), znaczniki Open Graph i Twitter (podgląd linku na Facebooku, Messengerze,
+ * WhatsAppie), dane strukturalne JSON-LD (firma, a na podstronach usług także usługa) oraz kod Google Tag Managera
+ * z trybem zgody (Consent Mode v2). Tytuł i opis strony są brane z <title> i <meta name="description"> pliku strony,
+ * więc nie trzeba ich tu powtarzać.
+ *
+ * Zasady:
+ *  - dane firmy (nazwa, adres, telefon) muszą być takie same jak w stopce stron i w polityce prywatności,
+ *  - obrazki podglądu: 1200 x 630 px, ścieżka względem motywu (assets/og/...),
+ *  - nie oznaczamy ocen ani opinii (aggregateRating): Google nie pokazuje gwiazdek dla opinii publikowanych przez firmę o sobie.
+ */
+
+export const business = {
+  name: 'DJ Błażej Biurkowski',
+  legalName: 'BG Błażej Biurkowski',            // administrator danych w polityce prywatności
+  telephone: '+48502169499',
+  email: 'info@biurkowski.pl',
+  address: { streetAddress: 'ul. Słowiańska 30', postalCode: '96-500', addressLocality: 'Sochaczew', addressCountry: 'PL' },
+  areaServed: ['Warszawa', 'województwo mazowieckie'],
+  sameAs: [
+    'https://www.instagram.com/djblazejb/',
+    'https://www.facebook.com/djblazejbiurkowski',
+    'https://www.youtube.com/user/blazejbiurkowski',
+    'https://www.tiktok.com/@biurkowskievents'
+  ],
+  logo: 'assets/icons/logo-512.png',               // kwadratowe, co najmniej 112 x 112 px (wymóg Google)
+  image: 'assets/about-portrait.webp'
+};
+
+/* Google Tag Manager: identyfikator kontenera (pusty = bez GTM). Inny: GTM_ID=GTM-XXXX node wordpress/build-standalone.mjs */
+export const gtm = process.env.GTM_ID ?? 'GTM-MJX4BZRF';
+
+/* Obrazek podglądu linku dla stron bez własnego */
+export const defaultImage = 'assets/og/home.jpg';
+
+/* Ustawienia podstron (adres => ustawienia). service: nazwa usługi do bloku Service w danych strukturalnych. */
+export const pages = {
+  '/': { image: 'assets/og/home.jpg' },
+  '/wedding/': { image: 'assets/og/wedding.jpg', service: 'Oprawa muzyczna wesel: DJ, wodzirej i muzycy na żywo' },
+  '/eventy/': { image: 'assets/og/eventy.jpg', service: 'Oprawa muzyczna i techniczna eventów i konferencji' },
+  '/studniowki/': { image: 'assets/og/studniowki.jpg', service: 'Oprawa muzyczna i techniczna studniówek' },
+  '/referencje-dj-blazej/': { image: 'assets/og/referencje.jpg' },
+  '/polityka-prywatnosci-i-plikow-cookies/': {}
+};

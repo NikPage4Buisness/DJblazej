@@ -215,16 +215,22 @@ function bb_gallery_resolve( $gid ) {
 	);
 }
 
+/** Nazwa przycisku powiększenia dla czytników ekranu (opis zdjęcia albo sama czynność). */
+function bb_gallery_label( $alt ) {
+	return '' !== trim( (string) $alt ) ? 'Powiększ zdjęcie: ' . $alt : 'Powiększ zdjęcie';
+}
+
 /** Jeden kafelek galerii (ten sam kod HTML, który był w statycznej stronie). */
 function bb_gallery_li( $kind, $item, $editable ) {
 	$ed  = $editable ? ' data-bb-item="' . esc_attr( $item['id'] ) . '"' : '';
+	$lbl = ' aria-label="' . esc_attr( bb_gallery_label( $item['alt'] ) ) . '"';
 	$cat = esc_attr( implode( ' ', $item['cats'] ) );
 	$img = '<img src="' . esc_url( $item['src'] ) . '" width="' . (int) $item['w'] . '" height="' . (int) $item['h'] . '" alt="' . esc_attr( $item['alt'] ) . '" loading="lazy" decoding="async">';
 	if ( 'home' === $kind ) {
 		$tag = '' !== $item['tag'] ? '<span class="gallery__tag">' . esc_html( $item['tag'] ) . '</span>' : '';
-		echo '<li class="gallery__item" data-cat="' . $cat . '" data-ar="' . esc_attr( $item['ar'] ) . '"' . $ed . '><button data-lb="gallery" data-src="' . esc_url( $item['full'] ) . '" data-caption="' . esc_attr( $item['caption'] ) . '">' . $img . $tag . '</button></li>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<li class="gallery__item" data-cat="' . $cat . '" data-ar="' . esc_attr( $item['ar'] ) . '"' . $ed . '><button data-lb="gallery" data-src="' . esc_url( $item['full'] ) . '" data-caption="' . esc_attr( $item['caption'] ) . '"' . $lbl . '>' . $img . $tag . '</button></li>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	} else {
-		echo '<li class="sub-gallery__item" data-cat="' . $cat . '"' . $ed . '><a href="' . esc_url( $item['full'] ) . '" data-lb>' . $img . '</a></li>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<li class="sub-gallery__item" data-cat="' . $cat . '"' . $ed . '><a href="' . esc_url( $item['full'] ) . '" data-lb' . $lbl . '>' . $img . '</a></li>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 

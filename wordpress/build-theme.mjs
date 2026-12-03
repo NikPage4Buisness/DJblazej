@@ -37,6 +37,21 @@ fs.mkdirSync(path.join(out, 'inc'), { recursive: true });
 
 /* ---------- 1. zasoby ---------- */
 fs.cpSync(path.join(root, 'css'), path.join(out, 'css'), { recursive: true });
+/* style strony w motywie bez komentarzy i zbędnych odstępów (plik źródłowy css/style.css zostaje czytelny). Tylko bezpieczne zmiany:
+   komentarze, ciągi białych znaków i odstępy przy { } ; , (bez ruszania spacji przy : + - >, które mają znaczenie w selektorach i calc). */
+function minifyCss(css) {
+  if (/["'][^"'\n]*\/\*/.test(css)) throw new Error('style.css: ciąg "/*" w cudzysłowie, bezpieczna minifikacja niemożliwa');
+  const outCss = css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+  const braces = (s) => [(s.match(/{/g) || []).length, (s.match(/}/g) || []).length].join('/');
+  if (braces(outCss) !== braces(css.replace(/\/\*[\s\S]*?\*\//g, ''))) throw new Error('style.css: minifikacja zmieniła liczbę nawiasów');
+  return outCss + '\n';
+}
+fs.writeFileSync(path.join(out, 'css', 'style.css'), minifyCss(fs.readFileSync(path.join(root, 'css', 'style.css'), 'utf8')));
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), {
   recursive: true,
   filter: (p) => !p.replace(/\\/g, '/').includes('/assets/source')
@@ -155,6 +170,15 @@ const images = {};   // klucz -> { src, alt, full?, srcset? }
 const links = {};    // klucz -> { href, page }
 const galleries = {};   // id galerii (home, eventy, studniowki, wedding) -> { kind, cats, fallbackTag, items }
 const stats = {};
+/* na których stronach występuje dany element edycji (klucz -> adresy stron); zmiana z panelu oznacza te strony jako zmienione,
+   co daje prawdziwą datę ostatniej zmiany (lastmod) w mapie strony. Ten sam tekst może być na kilku stronach (np. stopka). */
+const pageKeys = { texts: {}, images: {}, links: {}, galleries: {} };
+const routeOf = (label) => (label === 'front-page.php' ? '/' : '/' + label.replace(/^page-|\.php$/g, '') + '/');
+const addKey = (kind, key, label) => {
+  const list = (pageKeys[kind][key] ||= []);
+  const route = routeOf(label);
+  if (!list.includes(route)) list.push(route);
+};
 
 /* ---------- galerie portfolio (etap 4) ---------- */
 const unent = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -256,6 +280,7 @@ function markEditable(html, label) {
         const gop = opOf(child);
         gop.set['data-bb-gallery'] = gid;
         gop.innerRaw = `{{BBG:${gid}}}`;
+        addKey('galleries', gid, label);
         continue;
       }
 
@@ -272,6 +297,7 @@ function markEditable(html, label) {
           const op = opOf(child);
           op.set['data-bb'] = key;
           op.inner = key;
+          addKey('texts', key, label);
           count.texts++;
           descend = false;
         }
@@ -292,6 +318,7 @@ function markEditable(html, label) {
             const op = opOf(child);
             op.set.href = `{{BBL:${key}}}`;
             op.set['data-bb-link'] = key;
+            addKey('links', key, label);
             count.links++;
           }
         }
@@ -327,6 +354,7 @@ function markEditable(html, label) {
           op.set.alt = `{{BBA:${key}}}`;
           if (rec.srcset) op.set.srcset = `{{BBS:${key}}}`;
           op.set['data-bb-img'] = key;
+          addKey('images', key, label);
           count.images++;
         }
       }
@@ -362,6 +390,15 @@ const toPhp = (html) => {
   /* zasoby: assets/, css/, js/ (z ../ lub bez) */
   h = h.replace(/(["'(\s,])(?:\.\.\/)?assets\//g, '$1<?php echo $bb; ?>/assets/');
   h = h.replace(/(href|src)="(?:\.\.\/)?(css|js)\//g, '$1="<?php echo $bb; ?>/$2/');
+  /* wersja pliku w adresie (skrót treści): przeglądarka może trzymać style i skrypty w pamięci przez rok,
+     a po zmianie pliku adres się zmienia i pobiera nową wersję */
+  h = h.replace(/(<\?php echo \$bb; \?>\/(css|js)\/([\w.-]+\.(?:css|js)))"/g, (m, url, dir, name) => {
+    const file = path.join(out, dir, name);
+    if (!fs.existsSync(file)) throw new Error('Brak pliku ' + dir + '/' + name + ' w motywie');
+    return `${url}?v=${sha(fs.readFileSync(file), 8)}"`;
+  });
+  /* miejsce na kod wstawiany zaraz po <body> (np. Google Tag Manager, noscript) */
+  h = h.replace(/(<body[^>]*>)/, "$1\n  <?php if ( function_exists( 'wp_body_open' ) ) { wp_body_open(); } ?>");
   /* linki między stronami: adresy WordPressa */
   h = h.replace(/href="(?:\.\.\/)?(eventy|studniowki|wedding|referencje-dj-blazej|polityka-prywatnosci-i-plikow-cookies)\/"/g, 'href="<?php echo esc_url( home_url( \'/$1/\' ) ); ?>"');
   h = h.replace(/href="\.\.\/(#[\w-]*)?"/g, (m, hash) => `href="<?php echo esc_url( home_url( '/${hash || ''}' ) ); ?>"`);
@@ -396,6 +433,7 @@ fs.writeFileSync(path.join(out, 'inc', 'texts.json'), JSON.stringify(texts, null
 fs.writeFileSync(path.join(out, 'inc', 'images.json'), JSON.stringify(images, null, 1));
 fs.writeFileSync(path.join(out, 'inc', 'links.json'), JSON.stringify(links, null, 1));
 fs.writeFileSync(path.join(out, 'inc', 'gallery.json'), JSON.stringify(galleries, null, 1));
+fs.writeFileSync(path.join(out, 'inc', 'pages.json'), JSON.stringify(pageKeys));
 
 /* ---------- 4. pozostałe pliki motywu ---------- */
 fs.writeFileSync(path.join(out, 'style.css'), `/*

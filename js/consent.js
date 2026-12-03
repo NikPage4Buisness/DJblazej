@@ -1,7 +1,8 @@
 /* DJ Błażej Biurkowski | zgoda na pliki cookies
    Minimalny pasek zgody (Odrzucam / Akceptuję) i prosty interfejs dla ewentualnych skryptów opcjonalnych.
    Wybór zapisuje własne cookie "bb_consent" (cookie niezbędne: zapamiętuje ustawienia prywatności) na 12 miesięcy.
-   Dziś strona nie ładuje żadnych opcjonalnych narzędzi (statystyk, reklam). Gdy się pojawią, mają startować dopiero po zgodzie:
+   Pomiar (Google Tag Manager na stronie na hostingu, cms/seo.php) działa w trybie zgody Google (Consent Mode v2): domyślnie
+   „odmowa”, a zmianę przekazuje zdarzenie 'bb:consent' poniżej. Inne opcjonalne skrypty mają startować dopiero po zgodzie:
      BBConsent.onAccept(function () { ...uruchom narzędzie... });
      BBConsent.accepted()  ->  true, gdy użytkownik zaakceptował
      BBConsent.get()       ->  'accepted', 'rejected' albo null (brak wyboru)

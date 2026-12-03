@@ -6,6 +6,8 @@
  *   /, /eventy/, /studniowki/, /wedding/,
  *   /referencje-dj-blazej/, /polityka-prywatnosci-i-plikow-cookies/   strony (szablony z theme/)
  *   stare adresy poprzedniej strony        przekierowanie 301 na odpowiednik (cms/redirect.php, dane z wordpress/redirects.mjs)
+ *   /index.php                              przekierowanie 301 na / (bez duplikatu strony głównej)
+ *   /sitemap.xml                            mapa strony z datami ostatnich zmian (cms/seo.php)
  *   /admin                                  konto: logowanie, hasło, historia zmian
  *   /cms-api/...                            zapis zmian z edytora
  * Zdjęcia, style i skrypty (theme/, uploads/) serwer wysyła bezpośrednio.
@@ -80,6 +82,21 @@ function bb_run() {
 		}
 	}
 
+	$read  = ( 'GET' === $method || 'HEAD' === $method );
+	$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/';
+	$query = (string) parse_url( $uri, PHP_URL_QUERY );
+	$query = '' !== $query ? '?' . preg_replace( '/[\x00-\x1f\x7f]/', '', $query ) : '';
+
+	// /index.php pokazywał pełną stronę główną pod drugim adresem (duplikat w Google): 301 na adres główny
+	if ( $read && bb_base_path() . '/index.php' === (string) parse_url( $uri, PHP_URL_PATH ) ) {
+		bb_redirect_send( home_url( '/' ) . $query );
+	}
+	// mapa strony z datami zmian (cms/seo.php)
+	if ( $read && '/sitemap.xml' === $path ) {
+		bb_seo_sitemap();
+		exit;
+	}
+
 	if ( 0 === strpos( $path, '/cms-api/' ) ) {
 		bb_rest_dispatch( substr( $path, 9 ) );
 		exit;
@@ -91,12 +108,13 @@ function bb_run() {
 
 	$routes = bb_routes();
 	if ( isset( $routes[ $path ] ) ) {
+		$GLOBALS['bb_route'] = $path;   // dla canonical, Open Graph i danych strukturalnych (cms/seo.php)
 		bb_render_page( $routes[ $path ] );
 		return;
 	}
-	// adres bez ukośnika na końcu (np. /eventy) przekierowujemy na właściwy
+	// adres bez ukośnika na końcu (np. /eventy) przekierowujemy na właściwy, z parametrami (np. utm_source), żeby pomiar ich nie zgubił
 	if ( isset( $routes[ $path . '/' ] ) ) {
-		bb_redirect( home_url( $path . '/' ), 301 );
+		bb_redirect_send( home_url( $path . '/' ) . $query );
 	}
 	// stary adres poprzedniej strony (WordPress): 301 na odpowiednik w nowej, żeby zachować pozycje w Google
 	$old = bb_redirect_old( $path );

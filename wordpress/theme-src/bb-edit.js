@@ -244,6 +244,7 @@
       if (host) {
         if (host.tagName === 'A') host.setAttribute('href', s.full || s.src);
         else host.setAttribute('data-src', s.full || s.src);
+        host.setAttribute('aria-label', s.alt ? 'Powiększ zdjęcie: ' + s.alt : 'Powiększ zdjęcie');
       }
     });
   }
