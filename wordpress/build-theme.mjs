@@ -18,14 +18,17 @@
  *    data-bb-link="klucz", a adres pochodzi z bb_href( 'klucz' ). Wartości domyślne są w inc/images.json i inc/links.json,
  *  - etap 4, galerie portfolio: lista kafelków każdej galerii (strona główna i trzy podstrony) trafia do inc/gallery.json, a w szablonie
  *    zostaje wywołanie bb_gallery( 'id' ), które wypisuje kafelki w kolejności zapisanej przez klienta (z dodanymi i bez usuniętych),
+ *  - formularz „Zapytaj o dostępność terminu”: w szablonie adres wysyłki (data-endpoint) to trasa REST djblazej/v1/inquiry,
+ *    a ustawienia (adresat, nadawca, ile dni kopia zostaje w panelu) trafiają z wordpress/seo.mjs do inc/form.json,
  *  - dodaje wp_head() i wp_footer(), style.css z nagłówkiem motywu, index.php oraz pliki z wordpress/theme-src/
- *    (functions.php, editor.php, edytor js/bb-edit.js i css/bb-edit.css).
+ *    (functions.php, editor.php, gallery.php, inquiry.php, edytor js/bb-edit.js i css/bb-edit.css).
  * Pliki źródłowe strony (HTML, CSS, JS) nie są zmieniane, motyw jest zawsze budowany od nowa z ich aktualnej wersji.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { form as FORM } from './seo.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'wordpress', 'dist');
@@ -68,6 +71,11 @@ fs.copyFileSync(path.join(src, 'bb-edit.css'), path.join(out, 'css', 'bb-edit.cs
 fs.copyFileSync(path.join(src, 'functions.php'), path.join(out, 'functions.php'));
 fs.copyFileSync(path.join(src, 'editor.php'), path.join(out, 'inc', 'editor.php'));
 fs.copyFileSync(path.join(src, 'gallery.php'), path.join(out, 'inc', 'gallery.php'));
+fs.copyFileSync(path.join(src, 'inquiry.php'), path.join(out, 'inc', 'inquiry.php'));
+/* ustawienia formularza zapytania (wordpress/seo.mjs) */
+const emailRe = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
+if (!emailRe.test(FORM.to) || (FORM.from && !emailRe.test(FORM.from))) throw new Error('wordpress/seo.mjs: niepoprawny adres w ustawieniach formularza (form.to, form.from)');
+fs.writeFileSync(path.join(out, 'inc', 'form.json'), JSON.stringify(FORM, null, 1));
 
 /* ---------- 2. rozbiór HTML ---------- */
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -402,6 +410,8 @@ const toPhp = (html) => {
   /* linki między stronami: adresy WordPressa */
   h = h.replace(/href="(?:\.\.\/)?(eventy|studniowki|wedding|referencje-dj-blazej|polityka-prywatnosci-i-plikow-cookies)\/"/g, 'href="<?php echo esc_url( home_url( \'/$1/\' ) ); ?>"');
   h = h.replace(/href="\.\.\/(#[\w-]*)?"/g, (m, hash) => `href="<?php echo esc_url( home_url( '/${hash || ''}' ) ); ?>"`);
+  /* formularz zapytania: adres wysyłki (w statycznym podglądzie jest pusty, a skrypt podaje wtedy e-mail i telefon) */
+  h = h.replace(/data-endpoint=""/g, 'data-endpoint="<?php echo esc_url( rest_url( \'djblazej/v1/inquiry\' ) ); ?>"');
   /* teksty, zdjęcia i linki edytowalne */
   h = h.replace(/\{\{BB:([0-9a-f]{10})\}\}/g, "<?php bb_e( '$1' ); ?>");
   h = h.replace(/\{\{BBI:([a-z0-9]{10})\}\}/g, "<?php bb_img_src( '$1' ); ?>");

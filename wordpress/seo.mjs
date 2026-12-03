@@ -33,6 +33,19 @@ export const business = {
 /* Google Tag Manager: identyfikator kontenera (pusty = bez GTM). Inny: GTM_ID=GTM-XXXX node wordpress/build-standalone.mjs */
 export const gtm = process.env.GTM_ID ?? 'GTM-MJX4BZRF';
 
+/* Formularz „Zapytaj o dostępność terminu” (motyw: inc/form.json, obsługa w inc/inquiry.php):
+   to        adres, na który przychodzą zapytania (Odpowiedz w poczcie pisze od razu do pytającego),
+   from      nadawca wiadomości: adres na domenie strony (na tym samym serwerze), żeby poczta nie trafiała do spamu,
+   keepDays  ile dni kopia zapytania zostaje w panelu (/admin/zapytania, tylko wersja na hosting); 0 = bez kopii,
+   minSeconds najkrótszy czas wypełniania formularza (szybciej wysyłają tylko automaty). */
+export const form = {
+  to: 'info@biurkowski.pl',
+  from: 'formularz@djblazej.pl',
+  fromName: 'Formularz djblazej.pl',
+  keepDays: 90,
+  minSeconds: 3
+};
+
 /* Obrazek podglądu linku dla stron bez własnego */
 export const defaultImage = 'assets/og/home.jpg';
 

@@ -121,7 +121,9 @@ najlepiej min. 1920 px szerokości). Po podmianie zdjęcia, które miało kilka 
 - **Nie edytują się** logo i monogram w menu i nagłówku, znaczek NikPage w stopce oraz zdjęcie Błażeja w hero (ma osobne wersje dla komputera i telefonu,
   więc wymaga osobnej obsługi). Pozostałe zdjęcia na czterech stronach (w tym tła nagłówków podstron i logotypy mediów) edytować można.
 - **Nie można dodawać ani usuwać** całych sekcji i kafelków poza galerią portfolio (galerię obsługuje etap 4).
-- Menu, stopki i okno kontaktu zostają bez zmian.
+- Menu, stopki i formularz zapytania zostają bez zmian (formularz nie jest edytowalny w edytorze).
+- Formularz „Zapytaj o dostępność terminu” wysyła e-mail przez `wp_mail` na adres z `inc/form.json` (domyślnie `info@biurkowski.pl`, ustawienia w `wordpress/seo.mjs`).
+  W WordPressie nie ma kopii zapytań w panelu (jest tylko w wersji na zwykły hosting), więc warto zainstalować wtyczkę SMTP, żeby poczta pewnie dochodziła.
 - Zmiany leżą w bazie WordPressa (opcje `bb_text_overrides`, `bb_img_overrides`, `bb_link_overrides`), a nie w plikach motywu.
 
 ## Jeśli coś nie działa

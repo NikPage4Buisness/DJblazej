@@ -1,6 +1,6 @@
 <?php
 /**
- * Panel /admin: pierwsze uruchomienie, logowanie, pulpit, zmiana hasła i historia zmian.
+ * Panel /admin: pierwsze uruchomienie, logowanie, pulpit, zmiana hasła, historia zmian i zapytania z formularza (/admin/zapytania).
  * Sama edycja treści odbywa się na stronie (czerwony przycisk po zalogowaniu), tu są tylko sprawy konta.
  */
 
@@ -17,7 +17,7 @@ function bb_redirect( $path, $status = 303 ) {
 	exit;
 }
 
-function bb_admin_page( $title, $body ) {
+function bb_admin_page( $title, $body, $wide = false ) {
 	header( 'Content-Type: text/html; charset=UTF-8' );
 	header( 'Cache-Control: no-store' );
 	header( 'X-Frame-Options: DENY' );
@@ -34,7 +34,13 @@ function bb_admin_page( $title, $body ) {
 		. '.err{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fdecec;color:#9b1c1c}.ok{margin:12px 0;padding:10px 14px;border-radius:10px;background:#e8f7ee;color:#14663a}'
 		. '.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}ul.list{list-style:none;margin:10px 0;padding:0}ul.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}'
 		. 'ul.list button{margin:0;padding:8px 14px;font-size:14px}a{color:#c01820}'
-		. '</style></head><body><div class="card">' . $body . '</div></body></html>';
+		. '.card--wide{width:min(860px,100%)}body:has(.card--wide){align-items:flex-start}'
+		. 'article.inq{margin:18px 0 0;padding:18px 0 0;border-top:1px solid #e5e5e5}article.inq h2{margin:0;font-size:19px}'
+		. 'article.inq dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0}article.inq dt{color:#666;font-size:14px}article.inq dd{margin:0;overflow-wrap:anywhere}'
+		. '.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:#eee;font-size:12px;color:#444}'
+		. '.tag--ok{background:#e8f7ee;color:#14663a}.tag--err{background:#fdecec;color:#9b1c1c}button.btn--small{margin-top:12px;padding:8px 14px;font-size:14px}'
+		. '@media (max-width:560px){article.inq dl{grid-template-columns:1fr}article.inq dt{margin-top:6px}}'
+		. '</style></head><body><div class="card' . ( $wide ? ' card--wide' : '' ) . '">' . $body . '</div></body></html>';
 	exit;
 }
 
@@ -157,13 +163,23 @@ function bb_admin( $path ) {
 		);
 	}
 
+	/* --- zapytania z formularza (cms/inquiry.php) --- */
+	if ( '/admin/zapytania' === $path ) {
+		bb_load_theme();
+		$msg = 'POST' === $method ? bb_inquiry_admin_action() : '';
+		bb_admin_page( 'Zapytania z formularza', bb_inquiry_admin_body( $admin, $msg ), true );
+	}
+
 	/* --- pulpit --- */
+	bb_load_theme();
+	$inquiries = count( bb_inquiries() );
 	bb_admin_page(
 		'Panel',
 		'<h1>Panel</h1><p class="muted">Zalogowano jako ' . bb_h( $session['user'] ) . '.</p>'
 		. '<p>Treści zmieniasz bezpośrednio na stronie: otwórz ją, kliknij czerwony przycisk <strong>Edytuj</strong> w lewym dolnym rogu i klikaj w teksty, zdjęcia, linki lub portfolio.</p>'
 		. '<div class="grid"><a class="btn" href="' . bb_h( home_url( '/' ) ) . '">Strona główna</a><a class="btn" href="' . bb_h( home_url( '/eventy/' ) ) . '">Eventy</a>'
 		. '<a class="btn" href="' . bb_h( home_url( '/studniowki/' ) ) . '">Studniówki</a><a class="btn" href="' . bb_h( home_url( '/wedding/' ) ) . '">Wedding</a></div>'
-		. '<p style="margin-top:20px"><a href="' . bb_h( $admin . '/history' ) . '">Historia zmian i przywracanie</a><br><a href="' . bb_h( $admin . '/password' ) . '">Zmiana hasła</a><br><a href="' . bb_h( $admin . '/logout' ) . '">Wyloguj</a></p>'
+		. '<p style="margin-top:20px"><a href="' . bb_h( $admin . '/zapytania' ) . '"><strong>Zapytania z formularza (' . (int) $inquiries . ')</strong></a><br>'
+		. '<a href="' . bb_h( $admin . '/history' ) . '">Historia zmian i przywracanie</a><br><a href="' . bb_h( $admin . '/password' ) . '">Zmiana hasła</a><br><a href="' . bb_h( $admin . '/logout' ) . '">Wyloguj</a></p>'
 	);
 }

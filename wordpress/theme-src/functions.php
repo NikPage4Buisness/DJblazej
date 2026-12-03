@@ -161,3 +161,7 @@ require_once get_theme_file_path( 'inc/editor.php' );
 
 require_once get_theme_file_path( 'inc/gallery.php' );
 
+/* ---------- formularz „Zapytaj o dostępność terminu”: trasa REST djblazej/v1/inquiry i wysyłka e-maila ---------- */
+
+require_once get_theme_file_path( 'inc/inquiry.php' );
+

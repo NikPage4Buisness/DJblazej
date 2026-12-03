@@ -163,10 +163,10 @@ gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_pe
     gtag('consent', 'update', ok ? GRANTED : DENIED);
     dataLayer.push({ event: 'bb_consent_update', bb_consent: ok ? 'accepted' : 'rejected' });
   });
-  /* kliknięcia w telefon i e-mail (bez numeru i adresu w danych); link otwierający okno kontaktu to nie wysłanie e-maila */
+  /* kliknięcia w telefon i e-mail (bez numeru i adresu w danych); wysłanie formularza to osobne zdarzenie generate_lead (js/inquiry.js) */
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="mailto:"]') : null;
-    if (!a || a.hasAttribute('data-drawer-open')) { return; }
+    if (!a) { return; }
     dataLayer.push({ event: /^tel:/i.test(a.getAttribute('href')) ? 'click_phone' : 'click_email' });
   }, true);
 })();

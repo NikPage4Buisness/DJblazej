@@ -93,8 +93,8 @@ Obie strony są przeniesione ze starej strony i mają ten sam adres co tam, wię
   Dodawanie i usuwanie całych opinii nie jest jeszcze w edytorze: robi się to w kodzie (`referencje-dj-blazej/index.html`) i wgrywa aktualizację.
   Z opinii pominięto jeden dokładny duplikat (Paulina i Krzysztof), a jedna opinia nie ma podpisu, tak jak na starej stronie.
 - `/polityka-prywatnosci-i-plikow-cookies/`: tekst skopiowany bez zmian ze starej strony (stan z 15 lipca 2026 r.), w tym tabela celów przetwarzania, która na telefonie zamienia się w karty.
-  Wszystkie akapity, nagłówki i komórki tabeli można poprawiać w edytorze. **Treść wymaga przeglądu**: opisuje m.in. formularz kontaktowy, którego nowa strona
-  na razie nie ma (jest poczta, telefon i linki do mediów społecznościowych), a narzędzia analityczne (GTM) i pasek zgody na cookies trzeba opisać tak, jak działają teraz.
+  Wszystkie akapity, nagłówki i komórki tabeli można poprawiać w edytorze. **Treść wymaga przeglądu**: formularz zapytania (opis niżej, w „Formularz »Zapytaj o dostępność terminu«”),
+  narzędzia analityczne (GTM) i pasek zgody na cookies trzeba opisać tak, jak działają teraz.
 
 Linki do obu stron są w stopce każdej strony. **Referencje** mają też skrót w menu: na stronie głównej w górnym pasku, w menu w sekcji głównej i w sekcji skrótów
 (górny pasek ma układ 3 + 3: Home, O mnie, Oferta | Portfolio, Referencje, Kontakt), a na podstronach obok „Strona główna”; są też w bloku „Zobacz też” na podstronach oferty.
@@ -127,8 +127,8 @@ Różnice względem WordPressa:
 
 - „Wybierz z biblioteki mediów” pokazuje listę zdjęć wgranych wcześniej przez edytor (nie ma całej biblioteki WordPressa).
 - Przy przycisku jest **„Wyloguj”**.
-- Pod `/admin` są: zmiana hasła i **Historia zmian**. Przed każdym zapisem strona zapamiętuje poprzedni stan treści (60 ostatnich zapisów)
-  i można do niego wrócić jednym kliknięciem.
+- Pod `/admin` są: zmiana hasła, **Zapytania z formularza** (kopie zapytań z ostatnich 90 dni i e-mail testowy) i **Historia zmian**.
+  Przed każdym zapisem strona zapamiętuje poprzedni stan treści (60 ostatnich zapisów) i można do niego wrócić jednym kliknięciem.
 
 ## Aktualizacja strony (nowa wersja projektu)
 
@@ -180,9 +180,46 @@ Obrazki podglądu (`assets/og/*.jpg`) i ikony (`assets/icons/`) są w repozytori
 Sprawdzenie po wdrożeniu: [Test wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) dla strony głównej i jednej usługi oraz
 [Sharing Debugger Facebooka](https://developers.facebook.com/tools/debug/) dla podglądu linku.
 
+## Formularz „Zapytaj o dostępność terminu”
+
+Formularz jest na stronie głównej (sekcja Kontakt, zamiast dawnego okna kontaktowego) i na dole stron Wedding, Eventy i Studniówki. Przyciski „Zarezerwuj już dziś!”,
+„Opowiedz nam o swoim wydarzeniu” i przycisk w sekcji głównej przewijają do niego. Pola: imię, e-mail, telefon (wystarczy jedno z nich), data wydarzenia albo „Jeszcze nie wiem”,
+rodzaj wydarzenia (na podstronach usługi wybrany od razu), miejscowość lub sala, liczba gości, wiadomość i zgoda z linkiem do polityki prywatności.
+Błędy pokazują się przy polach, a po wysłaniu w miejscu formularza pojawia się podziękowanie (bez przeładowania strony).
+
+**Gdzie trafiają zapytania**
+
+- **E-mailem na `info@biurkowski.pl`**, od nadawcy `Formularz djblazej.pl <formularz@djblazej.pl>`. Temat: rodzaj, data i imię, np. „Zapytanie: Wesele, 12.06.2027 (Anna)”.
+  „Odpowiedz” w programie pocztowym pisze od razu do osoby pytającej (nagłówek Reply-To). Gdy ktoś podał tylko telefon, wiadomość mówi, żeby oddzwonić.
+- **Kopia w panelu: `/admin` → „Zapytania z formularza”**, razem z informacją, czy e-mail wyszedł. Jeśli poczta zawiedzie, zapytanie nie przepada.
+  Kopie usuwają się same po 90 dniach, a pojedyncze zapytanie można usunąć przyciskiem (np. na prośbę osoby, która je wysłała). Adresów IP nie zapisujemy.
+- Adres odbiorcy, nadawcę i liczbę dni zmienia się w `wordpress/seo.mjs` (`form`) i buduje paczkę ponownie.
+
+**Po wdrożeniu**
+
+1. Wejdź na `/admin` → „Zapytania z formularza” i kliknij **„Wyślij e-mail testowy”**. Komunikat mówi, czy serwer przyjął wiadomość; potem sprawdź skrzynkę `info@biurkowski.pl` (także spam).
+2. Wyślij jedno prawdziwe zapytanie ze strony (np. z telefonu) i sprawdź, czy przyszło i czy jest w panelu.
+3. Poczta wychodzi funkcją `mail()` serwera, z adresem nadawcy na domenie strony (domena ma rekord SPF hostingu, więc wiadomości z tego serwera powinny przechodzić
+   weryfikację; potwierdzi to e-mail testowy). Warto założyć w panelu skrzynkę `formularz@djblazej.pl` albo przekierowanie z niej na `info@biurkowski.pl`, żeby ewentualne zwroty (np. literówka w adresie) gdzieś trafiały.
+   Gdyby wiadomości nie dochodziły albo lądowały w spamie, kolejny krok to wysyłka przez SMTP skrzynki hostingu (hasło do skrzynki wpisuje klient u siebie, nie przesyła się go mailem).
+
+**Ochrona przed spamem** (bez CAPTCHA, odwiedzający niczego nie przepisuje): ukryte pole-pułapka, którego człowiek nie widzi, minimalny czas wypełniania (3 sekundy),
+limit 5 zapytań w 10 minut i 20 na dobę z jednego adresu, odrzucanie wysyłki z obcych stron. Wszystkie pola są sprawdzane drugi raz na serwerze,
+a nowe linie w polach jednowierszowych nie mogą dopisać nagłówków do e-maila.
+
+**Google Tag Manager**: po udanym wysłaniu idzie zdarzenie `generate_lead` z polami `form_name` (`zapytanie_o_termin`) i `event_type` (np. `wesele`, `studniowka`), bez danych osobowych.
+Konwersję w GTM (GA4, Google Ads) najlepiej oprzeć na regule „Zdarzenie niestandardowe” `generate_lead`, a nie na regule „Przesłanie formularza”: ta druga widzi też kliknięcia,
+po których formularz pokazał błędy i niczego nie wysłał.
+
+**Polityka prywatności** musi opisywać formularz: jakie dane zbiera (imię, kontakt, szczegóły wydarzenia), w jakim celu (odpowiedź na zapytanie i przygotowanie oferty),
+że kopia jest przechowywana w panelu strony przez 90 dni, a wiadomość e-mail trafia do skrzynki firmy. Tekst poprawia się w edytorze na stronie polityki.
+
+W podglądzie statycznym (Vercel, plik HTML otwarty z dysku) formularz nie wysyła zapytań: po kliknięciu „Wyślij” pokazuje e-mail i telefon.
+W motywie WordPressa formularz wysyła e-mail przez `wp_mail` (bez kopii w panelu; najlepiej z wtyczką SMTP).
+
 ## Kopia zapasowa
 
-Wystarczy skopiować dwa foldery: **`data/`** (treści, konto, historia zmian) i **`uploads/`** (wgrane zdjęcia). Reszta to kod, który zawsze można wgrać ponownie.
+Wystarczy skopiować dwa foldery: **`data/`** (treści, konto, historia zmian, zapytania z formularza) i **`uploads/`** (wgrane zdjęcia). Reszta to kod, który zawsze można wgrać ponownie.
 Kopię robi się przez FTP albo w panelu hostingu. Warto robić ją raz w miesiącu i przed większymi zmianami.
 
 ## Zapomniane hasło
@@ -212,6 +249,7 @@ ich zawartość nie wyjdzie na zewnątrz.
   (tylko http, https, mailto, tel i adresy w obrębie strony), opisy zabezpieczone przed wstrzyknięciem kodu.
 - Wgrywane pliki są sprawdzane i zapisywane od nowa (tylko JPG, PNG, WebP), pod losowymi nazwami, a w `uploads/` skrypty nie mogą się wykonywać.
 - Dane leżą w plikach poza dostępem z sieci. Odwiedzający nigdy nie dostają kodu edytora ani danych galerii.
+- Formularz zapytania: dane sprawdzane na serwerze, ochrona przed spamem i limit zapytań (opis wyżej), treści z formularza w panelu wyświetlane jako zwykły tekst (bez wykonywania kodu).
 - Nagłówki bezpieczeństwa w `.htaccess`: strona nie da się osadzić w ramce na obcej stronie, przeglądarka nie zgaduje typów plików, adres strony nie wycieka w pełni do innych serwisów, a HSTS wymusza https.
 
 ## Jeśli coś nie działa
@@ -224,6 +262,7 @@ ich zawartość nie wyjdzie na zewnątrz.
 | Wgrywanie zdjęcia kończy się błędem | zbyt duży plik wobec limitu hostingu (`post_max_size`); zmniejsz zdjęcie do ok. 4000 px z dłuższego boku |
 | Po zalogowaniu nie ma czerwonego przycisku | odśwież stronę z Ctrl+F5; sprawdź, czy przeglądarka nie blokuje ciasteczek tej domeny |
 | Zmiana nie jest widoczna dla odwiedzających | wtyczki/CDN z pamięcią podręczną (np. Cloudflare): wyczyść ich pamięć |
+| Zapytania z formularza nie przychodzą e-mailem | `/admin` → „Zapytania z formularza”: są tam z dopiskiem „e-mail nie wyszedł”? Wtedy e-mail testowy i poczta w panelu hostingu (funkcja `mail()`, folder spam, skrzynka `formularz@djblazej.pl`) |
 
 ## Co jest sprawdzone, a czego nie
 

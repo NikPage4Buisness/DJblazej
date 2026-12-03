@@ -50,7 +50,7 @@
         <div class="subhero__copy">
           <p class="subhero__lead" data-reveal>Muzyka na Twoje wesele: DJ, wodzirej i muzycy na żywo. Dbamy o dobry nastrój gości do końca imprezy, a playlistę układamy razem z Wami.</p>
           <div class="subhero__cta" data-reveal>
-            <a class="btn btn--light" href="mailto:info@biurkowski.pl?subject=Zapytanie%20o%20wesele"><span>Zarezerwuj już dziś!</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--light" href="#zapytanie"><span>Zarezerwuj już dziś!</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <ul class="subhero__contact">
               <li><a href="mailto:info@biurkowski.pl">info@biurkowski.pl</a></li>
               <li><a href="tel:+48502169499">+48 502 169 499</a></li>
@@ -253,6 +253,62 @@
       <div class="sub-cta__inner">
         <header class="sec-head"><h2 class="sec-head__title" id="cta-title" style="--fit:24" data-reveal>Zapytaj o dostępność terminu</h2><span class="draw-line" data-reveal aria-hidden="true"></span></header>
         <p data-reveal>Napisz lub zadzwoń, a sprawdzimy, czy Twój termin jest wolny.</p>
+        <form class="inq" id="zapytanie" data-inq data-endpoint="" novalidate tabindex="-1" aria-labelledby="cta-title" data-reveal>
+          <p class="inq__note">Pola z gwiazdką są wymagane. Wystarczy e-mail albo telefon.</p>
+          <div class="inq__grid">
+            <div class="inq__field inq__field--full">
+              <label for="inq-name">Imię <span class="inq__req" aria-hidden="true">*</span></label>
+              <input id="inq-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="inq-name-err">
+              <p class="inq__err" id="inq-name-err" hidden></p>
+            </div>
+            <div class="inq__field">
+              <label for="inq-email">E-mail</label>
+              <input id="inq-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" aria-describedby="inq-email-err">
+              <p class="inq__err" id="inq-email-err" hidden></p>
+            </div>
+            <div class="inq__field">
+              <label for="inq-phone">Telefon</label>
+              <input id="inq-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="inq-phone-err">
+              <p class="inq__err" id="inq-phone-err" hidden></p>
+            </div>
+            <div class="inq__field">
+              <label for="inq-date">Data wydarzenia <span class="inq__req" aria-hidden="true">*</span></label>
+              <input id="inq-date" name="date" type="date" required aria-describedby="inq-date-err">
+              <label class="inq__check inq__check--small"><input type="checkbox" name="date_unknown" value="1" data-inq-unknown> <span>Jeszcze nie wiem</span></label>
+              <p class="inq__err" id="inq-date-err" hidden></p>
+            </div>
+            <div class="inq__field">
+              <label for="inq-type">Rodzaj wydarzenia <span class="inq__req" aria-hidden="true">*</span></label>
+              <select id="inq-type" name="type" required aria-describedby="inq-type-err"><option value="">Wybierz</option><option value="wesele" selected>Wesele</option><option value="event_firmowy">Event firmowy</option><option value="konferencja">Konferencja</option><option value="studniowka">Studniówka</option><option value="impreza_prywatna">Impreza prywatna</option><option value="inne">Inne</option></select>
+              <p class="inq__err" id="inq-type-err" hidden></p>
+            </div>
+            <div class="inq__field">
+              <label for="inq-place">Miejscowość / sala</label>
+              <input id="inq-place" name="place" type="text" maxlength="150">
+            </div>
+            <div class="inq__field">
+              <label for="inq-guests">Liczba gości</label>
+              <input id="inq-guests" name="guests" type="number" inputmode="numeric" min="1" max="5000" step="1" aria-describedby="inq-guests-err">
+              <p class="inq__err" id="inq-guests-err" hidden></p>
+            </div>
+            <div class="inq__field inq__field--full">
+              <label for="inq-message">Wiadomość</label>
+              <textarea id="inq-message" name="message" rows="4" maxlength="3000"></textarea>
+            </div>
+            <div class="inq__field inq__field--full">
+              <label class="inq__check"><input type="checkbox" id="inq-consent" name="consent" value="1" required aria-describedby="inq-consent-err"> <span>Zgadzam się na przetwarzanie moich danych w celu odpowiedzi na to zapytanie. Szczegóły w <a href="../polityka-prywatnosci-i-plikow-cookies/">polityce prywatności</a>. <span class="inq__req" aria-hidden="true">*</span></span></label>
+              <p class="inq__err" id="inq-consent-err" hidden></p>
+            </div>
+          </div>
+          <div class="inq__hp" aria-hidden="true"><label for="inq-website">Zostaw to pole puste</label><input id="inq-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="inq__actions"><button class="btn btn--light inq__submit" type="submit"><span>Wyślij zapytanie</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <p class="inq__status" role="status" aria-live="polite"></p>
+          <noscript><p class="inq__status">Formularz wymaga włączonego JavaScriptu. Napisz na <a href="mailto:info@biurkowski.pl">info@biurkowski.pl</a> albo zadzwoń: <a href="tel:+48502169499">+48 502 169 499</a>.</p></noscript>
+          <div class="inq__done" hidden>
+            <p class="inq__done-title" tabindex="-1">Dziękujemy! Zapytanie zostało wysłane.</p>
+            <p>Odezwiemy się najszybciej, jak to możliwe. W pilnej sprawie zadzwoń: <a href="tel:+48502169499">+48 502 169 499</a>.</p>
+          </div>
+        </form>
         <div class="sub-cta__actions" data-reveal>
           <a class="btn btn--light" href="mailto:info@biurkowski.pl?subject=Zapytanie%20o%20wesele"><span>info@biurkowski.pl</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="btn btn--line" href="tel:+48502169499"><span>+48 502 169 499</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -292,5 +348,6 @@
   <script src="../js/sub.js" defer></script>
   <script src="../js/media.js" defer></script>
   <script src="../js/consent.js" defer></script>
+  <script src="../js/inquiry.js" defer></script>
 </body>
 </html>

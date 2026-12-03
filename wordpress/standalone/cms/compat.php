@@ -170,6 +170,59 @@ function wp_create_nonce( $action = '' ) {
 	return bb_nonce();
 }
 
+/** Uprawnienie trasy REST dostępnej bez logowania (formularz zapytania), jak w WordPressie. */
+function __return_true() {
+	return true;
+}
+
+/* ---------- poczta ---------- */
+
+/**
+ * Składa wiadomość tekstową dla funkcji mail(): [ temat, treść, nagłówki, parametr nadawcy koperty ].
+ * Nagłówki bez znaków nowej linii (ochrona przed dopisaniem obcych nagłówków), temat i treść w UTF-8 (base64),
+ * nadawca koperty (-f) taki jak w nagłówku From, żeby zwroty i SPF dotyczyły domeny strony.
+ */
+function bb_mail_build( $subject, $message, $headers = array() ) {
+	$headers = is_array( $headers ) ? $headers : explode( "\n", (string) $headers );
+	$out     = array();
+	$from    = '';
+	foreach ( $headers as $h ) {
+		$h = trim( str_replace( array( "\r", "\n" ), '', (string) $h ) );
+		if ( '' === $h || false === strpos( $h, ':' ) || preg_match( '/^(content-type|content-transfer-encoding|mime-version)\s*:/i', $h ) ) {
+			continue;
+		}
+		if ( preg_match( '/^from\s*:\s*(.*)$/i', $h, $m ) ) {
+			$addr = preg_match( '/<([^<>]+)>\s*$/', $m[1], $a ) ? $a[1] : trim( $m[1] );
+			$from = is_email( $addr ) ? $addr : '';
+			$name = trim( preg_replace( '/<[^<>]*>\s*$/', '', $m[1] ), " \t\"" );
+			if ( '' === $from ) {
+				continue;
+			}
+			$h = 'From: ' . ( '' !== $name ? '=?UTF-8?B?' . base64_encode( $name ) . '?= ' : '' ) . '<' . $from . '>';
+		}
+		$out[] = $h;
+	}
+	$out[]   = 'MIME-Version: 1.0';
+	$out[]   = 'Content-Type: text/plain; charset=UTF-8';
+	$out[]   = 'Content-Transfer-Encoding: base64';
+	$subject = '=?UTF-8?B?' . base64_encode( str_replace( array( "\r", "\n" ), ' ', (string) $subject ) ) . '?=';
+	$body    = chunk_split( base64_encode( str_replace( array( "\r\n", "\r", "\n" ), array( "\n", "\n", "\r\n" ), (string) $message ) ) );
+	return array( $subject, $body, implode( "\r\n", $out ), '' !== $from ? '-f' . $from : '' );
+}
+
+/* Wysyłka funkcją mail() serwera (odpowiednik wp_mail z WordPressa; jak tam, można ją zastąpić własną, np. w testach). */
+if ( ! function_exists( 'wp_mail' ) ) {
+	function wp_mail( $to, $subject, $message, $headers = array() ) {
+		if ( ! function_exists( 'mail' ) || ! is_email( (string) $to ) ) {
+			return false;
+		}
+		list( $subject, $body, $headers, $sender ) = bb_mail_build( $subject, $message, $headers );
+		return '' !== $sender
+			? @mail( (string) $to, $subject, $body, $headers, $sender )
+			: @mail( (string) $to, $subject, $body, $headers );
+	}
+}
+
 /* ---------- oczyszczanie i zabezpieczanie danych ---------- */
 
 function absint( $n ) {
@@ -398,3 +451,4 @@ require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/rest.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/inquiry.php';
