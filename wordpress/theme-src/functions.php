@@ -153,6 +153,10 @@ function bb_rest_save_texts( WP_REST_Request $request ) {
 	return array( 'saved' => $saved );
 }
 
+/* ---------- pola SEO w szablonach: tytuł, opis, H1, adresy podstron (wartości domyślne) ---------- */
+
+require_once get_theme_file_path( 'inc/seo-fields.php' );
+
 /* ---------- zdjęcia, linki i wczytywanie edytora (etap 3) ---------- */
 
 require_once get_theme_file_path( 'inc/editor.php' );

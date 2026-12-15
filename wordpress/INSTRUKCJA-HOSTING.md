@@ -17,6 +17,9 @@ Wynik w `wordpress/dist/`:
 | `djblazej-hosting-aktualizacja.zip` | **aktualizacja** istniejącej strony (nie zawiera `data/` ani `uploads/`, więc nie kasuje zmian klienta) |
 | `KOD-INSTALACYJNY.txt` | kod do założenia konta (tylko dla Ciebie, nie jest w paczce, nie wysyłaj go klientowi razem z paczką) |
 
+Wersja testowa na subdomenę (z hasłem, bez indeksowania) ma osobne paczki w `wordpress/dist/wersja-testowa/`: opis w „Wersja testowa na subdomenie”.
+Paczki stamtąd nigdy nie trafiają na djblazej.pl.
+
 ## Wymagania hostingu
 
 - **PHP 7.4 lub nowszy** (zalecane 8.x). Zwykle jest na każdym współdzielonym hostingu.
@@ -32,7 +35,7 @@ Wynik w `wordpress/dist/`:
 
 1. Rozpakuj `djblazej-hosting.zip` na komputerze. **Wgraj całą zawartość przez FTP do katalogu domeny** (zwykle `public_html`), razem z plikiem
    `.htaccess` (jest ukryty, upewnij się, że program FTP pokazuje ukryte pliki).
-   W katalogu mają się znaleźć: `index.php`, `.htaccess`, `robots.txt`, `favicon.ico`, `cms/`, `theme/`, `data/`, `uploads/`.
+   W katalogu mają się znaleźć: `index.php`, `.htaccess`, `robots.txt`, `favicon.ico`, `cms/`, `theme/`, `stopka/`, `data/`, `uploads/`.
 2. Otwórz `https://twoja-domena.pl/`. Strona powinna wyglądać tak jak w podglądzie.
 3. Otwórz `https://twoja-domena.pl/admin`. Zobaczysz „Pierwsze uruchomienie”. Wpisz **kod instalacyjny** z pliku `KOD-INSTALACYJNY.txt`,
    wybierz login i hasło (co najmniej 10 znaków) i kliknij „Załóż konto”. Konto zakłada się raz, kod przestaje wtedy działać.
@@ -78,6 +81,10 @@ Działa to na wszystkich sześciu stronach i na zwykłym hostingu, i w WordPress
   zdarzenie `bb_consent_update` (pole `bb_consent`: `accepted` albo `rejected`), a kliknięcia w telefon i e-mail jako `click_phone` i `click_email`.
   **Tagi w GTM muszą korzystać z tych zgód** (ustawienia zgody tagu w GTM; tagi Google robią to same): to zadanie osoby, która konfiguruje GTM.
   Zalogowany użytkownik edytora nie ładuje GTM (jego wizyty nie psują statystyk).
+- **GTM wczytuje się z opóźnieniem**: 3 s po wczytaniu strony albo wcześniej, przy pierwszym przewinięciu, dotknięciu, kliknięciu lub klawiszu. Zgody i zdarzenia
+  z tego czasu czekają w kolejce `dataLayer` i GTM przetwarza je po wczytaniu, więc nic nie ginie. Skutek dla statystyk: wizyta krótsza niż ok. 3 s,
+  w której nikt nie ruszył strony, nie trafia do GA4 (liczba sesji i współczynnik odrzuceń mogą się nieco zmienić względem danych sprzed wdrożenia).
+  Opóźnienie ustawia się w `cms/seo.php` (funkcja `bb_seo_gtm_head`, wartość 3000 ms).
 - Własny kod spoza GTM wstawia się tak, żeby ruszał dopiero po zgodzie: `BBConsent.onAccept(function () { ...kod narzędzia... });`
   (pomocnicze: `BBConsent.accepted()` i `BBConsent.get()`; po każdym wyborze idzie też zdarzenie `bb:consent`).
 - Zalogowany użytkownik edytora nie widzi paska automatycznie (przeszkadzałby w edycji), a w oknie prywatnym i u odwiedzających pokazuje się normalnie.
@@ -104,17 +111,21 @@ Mapa strony (`sitemap.xml`) zawiera obie strony.
 
 Strona nie traci pozycji w Google, jeśli stare adresy kierują (kodem 301) na odpowiedniki w nowej. Lista jest w `wordpress/redirects.mjs` i powstała z map witryny starej strony (10 stron, 18 wpisów, 9 kategorii, 129 tagów):
 
-- strony: `/oferta-weselna/` → `/wedding/`, `/oferta-studniowkowa/` → `/studniowki/`, `/oferta-eventy/` → `/eventy/`, `/portfolio-zdjecia/` i `/portfolio-video/` → `/#portfolio`, `/kontak-dj-blazej/` → `/#kontakt`, `/oferta-2/` → `/#oferta`; strony `/referencje-dj-blazej/` i `/polityka-prywatnosci-i-plikow-cookies/` istnieją w nowym serwisie pod tym samym adresem, więc nie potrzebują przekierowania,
-- wpisy starego bloga: wesela → `/wedding/`, imprezy → `/eventy/`, studniówki → `/studniowki/` (adres `/eventy/` jest taki sam jak nowa strona i działa sam),
+- strona wesel: ma adres `/wesela/` (wytyczne SEO, punkt 4), a adres z projektu `/wedding/` przekierowuje na niego. W plikach projektu ta strona nadal nazywa się `/wedding/`
+  (folder `wedding/`, ustawienia w panelu), adres publiczny ustawia `slug` w `wordpress/seo.mjs`. Wszystkie wpisy niżej prowadzą od razu na `/wesela/`, bez pośredniego `/wedding/`,
+- strony: `/oferta-weselna/` → `/wesela/`, `/oferta-studniowkowa/` → `/studniowki/`, `/oferta-eventy/` → `/eventy/`, `/portfolio-zdjecia/` i `/portfolio-video/` → `/#portfolio`, `/kontak-dj-blazej/` → `/#kontakt`, `/oferta-2/` → `/#oferta`; strony `/referencje-dj-blazej/` i `/polityka-prywatnosci-i-plikow-cookies/` istnieją w nowym serwisie pod tym samym adresem, więc nie potrzebują przekierowania,
+- wpisy starego bloga: wesela → `/wesela/`, imprezy → `/eventy/`, studniówki → `/studniowki/` (adres `/eventy/` jest taki sam jak nowa strona i działa sam),
 - kategorie i tagi: według tematu (80 tagów → wesele, 23 → eventy, 8 → studniówki, 18 ogólnych → strona główna),
 - stare mapy witryny (`/sitemap_index.xml` itd.) → `/sitemap.xml`; `/sitemap.xml` zostaje tym samym adresem, który stara strona podawała w `robots.txt`, więc Search Console go nie zgubi,
 - adresy z wytycznych SEO: `/oferta/`, `/portfolio/`, `/aktualnosci/` → `/`; `/kontakt/` → `/#kontakt`; `/the-gentleman/`, `/saksofonista-na-przyjeciu-weselnym/`, `/duet-saksofonistek/`,
-  `/profesjonalny-dj-weselu/`, `/atrakcje-na-weselach/pierwszy-taniec/` → `/wedding/`; `/monika-pawel/` → `/referencje-dj-blazej/`,
+  `/profesjonalny-dj-weselu/`, `/atrakcje-na-weselach/pierwszy-taniec/` → `/wesela/`; `/monika-pawel/` → `/referencje-dj-blazej/`,
 - pliki starej strony `/wp-content/uploads/...` (stare zdjęcia, do których mogą prowadzić linki z zewnątrz) → `/`.
 
-Każde przekierowanie prowadzi od razu do strony docelowej (bez łańcuchów). Działa to w `index.php` (nie w `.htaccess`), więc nie zależy od ustawień serwera. Zapytanie z `?utm_...` też jest obsługiwane (zapytanie się nie przenosi).
+Każde przekierowanie prowadzi od razu do strony docelowej (bez łańcuchów). Działa to w `index.php` (nie w `.htaccess`), więc nie zależy od ustawień serwera.
+Parametry z adresu (np. `?utm_source=fb`) przechodzą na adres docelowy, żeby statystyki kampanii się nie gubiły (poza przekierowaniem na inną stronę internetową).
 Adres strony bez ukośnika na końcu (np. `/eventy?utm_source=fb`) przekierowuje na `/eventy/?utm_source=fb` razem z parametrami, a `/index.php` na `/` (żeby strona główna nie miała drugiego adresu w Google).
-Żeby zmienić listę, edytuj `wordpress/redirects.mjs` i zbuduj paczkę ponownie: skrypt budujący sprawdza, że każdy cel istnieje w nowym serwisie.
+Żeby zmienić listę na stałe, edytuj `wordpress/redirects.mjs` i zbuduj paczkę ponownie: skrypt budujący sprawdza, że każdy cel istnieje w nowym serwisie.
+Własne przekierowania, zmianę celu wpisu z tej listy i jego wyłączenie klient robi sam w panelu: `/admin` → **Przekierowania** (opis niżej, w „Panel SEO stron i przekierowania”).
 
 Do tego paczka przekierowuje wariant domeny z `www` na adres docelowy (`SITE_URL`, domyślnie `https://djblazej.pl`), a `.htaccess` wymusza `https`.
 Po wdrożeniu Google potrzebuje kilku tygodni na przeniesienie pozycji i w tym czasie wahania w wynikach są normalne. W Search Console warto wejść w „Mapy witryn” i podać `sitemap.xml`.
@@ -126,9 +137,18 @@ Wchodzi na swoją stronę, loguje się pod `/admin` (hasło zapamiętuje przegl�
 Różnice względem WordPressa:
 
 - „Wybierz z biblioteki mediów” pokazuje listę zdjęć wgranych wcześniej przez edytor (nie ma całej biblioteki WordPressa).
+- Po zalogowaniu cała galeria portfolio jest w kodzie strony (okno „Galeria” widzi wszystkie zdjęcia). Odwiedzający dostają w kodzie tylko 12 pierwszych,
+  a resztę strona dokłada po „Pokaż więcej” albo filtrze. Na ekranie wygląda to tak samo, różnica jest tylko w szybkości.
 - Przy przycisku jest **„Wyloguj”**.
-- Pod `/admin` są: zmiana hasła, **Zapytania z formularza** (kopie zapytań z ostatnich 90 dni i e-mail testowy) i **Historia zmian**.
-  Przed każdym zapisem strona zapamiętuje poprzedni stan treści (60 ostatnich zapisów) i można do niego wrócić jednym kliknięciem.
+- Pod `/admin` są: zmiana hasła, **Zapytania z formularza** (kopie zapytań z ostatnich 90 dni i e-mail testowy), **Podstrony** (nowe podstrony z szablonu, opis niżej), **FAQ nad stopką** (pytania i odpowiedzi, opis niżej),
+  **SEO stron** (tytuły, opisy, H1, adresy stron, obrazki podglądu linku), **Przekierowania** i **Historia zmian**.
+  Przed każdym zapisem strona zapamiętuje poprzedni stan treści i ustawień SEO (60 ostatnich zapisów) i można do niego wrócić jednym kliknięciem.
+- **Nazwy plików zdjęć** (wytyczne SEO, punkt 11): zdjęcie wgrane w edytorze, w panelu podstron albo w panelu SEO dostaje nazwę z nazwy pliku z komputera
+  (małe litery, bez polskich znaków, słowa rozdzielone myślnikami), np. `Pierwszy taniec Ani i Tomka.JPG` → `pierwszy-taniec-ani-i-tomka.webp`
+  oraz mniejsze wersje `-1024.webp` i `-400.webp`. Nazwy z aparatu i telefonu nic nie mówią (`IMG_1234`, `DSC_0042`, `PXL_...`, `WhatsApp Image ...`,
+  `Zrzut ekranu ...`, `pobrane`), więc takie zdjęcie dostaje nazwę od strony, na której je wgrano: `wesela-dj-blazej.webp`, a na stronie głównej
+  `dj-blazej-biurkowski.webp`. Zajęta nazwa dostaje `-2`, `-3` itd. Obrazek podglądu linku z panelu SEO nazywa się np. `wesele-w-palacu-1200x630.jpg`.
+  Najlepiej więc przed wgraniem nazwać plik na komputerze tym, co jest na zdjęciu. Zdjęcia wgrane wcześniej zachowują swoje nazwy.
 
 ## Aktualizacja strony (nowa wersja projektu)
 
@@ -139,6 +159,60 @@ Różnice względem WordPressa:
    więc zmiany klienta (teksty, zdjęcia, galerie, konto) zostają.
 3. Po aktualizacji odśwież stronę z Ctrl+F5. Jeśli w nowej wersji zmieniły się teksty w projekcie, zmiany klienta dla tych tekstów mogą przestać obowiązywać
    (klucz tekstu zależy od jego treści domyślnej), dlatego po wdrożeniu teksty zmienia klient w edytorze, a my zmieniamy kod i wygląd.
+
+## Kontrola paczki produkcyjnej (przed każdą publikacją)
+
+Budowanie paczki dla djblazej.pl samo sprawdza rzeczy, które po pomyłce mogłyby wyrzucić stronę z Google (wytyczne SEO, punkt 8). Na końcu wypisuje
+„Kontrola paczki produkcyjnej: OK (...)”. Jeśli coś się nie zgadza, budowanie przerywa się z opisem błędu i **paczka nie powstaje**:
+
+| Sprawdzenie | Gdy się nie zgadza |
+| --- | --- |
+| adres strony to `https://djblazej.pl` (albo `www`) | błąd z podpowiedzią, jak zbudować wersję testową; celowo inny adres: `ALLOW_OTHER_SITE=1` |
+| żadna strona nie ma w HTML `noindex` | błąd z listą stron; celowo ukryta strona (szkic): `ALLOW_NOINDEX=1` |
+| `robots.txt` zezwala na wszystko i wskazuje mapę strony, `.htaccess` bez nagłówka `X-Robots-Tag`, `cms/mode.php` w trybie produkcyjnym | błąd (to znaczy, że do paczki trafiło coś z wersji testowej) |
+| są wszystkie przekierowania 301 opublikowane wcześniej (lista w `wordpress/redirects-lock.txt`, teraz 58) | błąd z listą brakujących adresów; celowe usunięcie: `ALLOW_REDIRECT_REMOVAL=1` |
+| Google Tag Manager i dane SEO z właściwym adresem strony | błąd |
+
+`wordpress/redirects-lock.txt` jest w repozytorium i aktualizuje się sam przy budowaniu paczki produkcyjnej, gdy przybędzie przekierowań (zmianę widać w commicie).
+Flag `ALLOW_...` używaj tylko świadomie, jednorazowo, przy jednym budowaniu (w PowerShellu: `$env:ALLOW_NOINDEX='1'; node wordpress/build-standalone.mjs`,
+potem `Remove-Item Env:ALLOW_NOINDEX`).
+
+Przy aktualizacji paczką produkcyjną plik `cms/mode.php` zawsze wraca do trybu produkcyjnego, więc nawet pomyłkowo wgrana wcześniej wersja testowa przestaje blokować stronę.
+
+## Wersja testowa na subdomenie (hasło, bez indeksowania)
+
+Do pokazania zmian klientowi albo osobie od SEO przed publikacją. Wersja testowa to ta sama strona z edytorem, ale:
+
+- przed wejściem prosi o **hasło** (jedno dla wszystkich, w formacie `XXXX-XXXX-XXXX-XXXX`, przeglądarka pamięta je 30 dni); bez hasła nie otworzy się żadna
+  strona, panel ani mapa strony. Pliki zdjęć, stylów i skryptów serwer podaje bez hasła (tylko pod dokładnym adresem pliku), ale też z `noindex`,
+- każda strona i plik ma `noindex, nofollow` (znacznik w HTML i nagłówek `X-Robots-Tag`), a `robots.txt` blokuje wszystko (`Disallow: /`), więc nawet gdy ktoś
+  wklei link, Google jej nie zaindeksuje,
+- nie ma Google Tag Managera (testy nie psują statystyk), a e-maile z formularza mają w temacie `[WERSJA TESTOWA]`,
+- przy prawej krawędzi każdej strony jest czerwona zakładka „WERSJA TESTOWA” (nie zasłania przycisków edytora ani paska cookies).
+
+**Raz, w panelu SEOHOST:** dodaj subdomenę `test.djblazej.pl` (osobny katalog, nie katalog głównej strony) i włącz dla niej certyfikat SSL (Let's Encrypt).
+
+**Budowanie** (z głównego folderu projektu):
+
+```powershell
+$env:STAGING='1'; $env:SITE_URL='https://test.djblazej.pl'; node wordpress/build-standalone.mjs; Remove-Item Env:STAGING, Env:SITE_URL
+```
+
+Wynik jest osobno, w `wordpress/dist/wersja-testowa/`: `djblazej-TEST-hosting.zip` (pierwsze wgranie), `djblazej-TEST-aktualizacja.zip` (kolejne),
+`KOD-INSTALACYJNY.txt` (konto edytora na wersji testowej) i `HASLO-WERSJI-TESTOWEJ.txt` (hasło dla oglądających; to samo przy kolejnych budowaniach,
+nowe po usunięciu pliku). Wersja testowa bez subdomeny albo z adresem `djblazej.pl` się nie zbuduje.
+
+**Wgrywanie:** zawartość `djblazej-TEST-...zip` tylko do katalogu subdomeny `test.djblazej.pl`. **Nigdy nie wgrywaj paczek z folderu `wersja-testowa` na djblazej.pl**
+(zablokowałyby stronę hasłem i noindexem). Na djblazej.pl idą wyłącznie `djblazej-hosting.zip` i `djblazej-hosting-aktualizacja.zip` z `wordpress/dist/`.
+Hasło przekazuj osobno (nie w tym samym mailu co link).
+
+**Lista przed publikacją na djblazej.pl:**
+
+1. Zmiany obejrzane i zaakceptowane na `test.djblazej.pl`.
+2. Paczka produkcyjna zbudowana bez flag `STAGING` i `SITE_URL` (albo z `SITE_URL=https://djblazej.pl`), z „Kontrola paczki produkcyjnej: OK” na końcu.
+3. Wgrana `djblazej-hosting-aktualizacja.zip` z `wordpress/dist/` (nie z `wersja-testowa/`).
+4. Po wgraniu: `https://djblazej.pl/robots.txt` ma `Allow: /` i adres mapy, strona otwiera się bez hasła, w kodzie strony nie ma `noindex`
+   (Ctrl+U i szukaj „noindex”), a stary adres z listy przekierowań (np. `/oferta-weselna/`) przenosi na nową stronę.
 
 ## Mapa strony (sitemap.xml) i robots.txt
 
@@ -151,21 +225,22 @@ Stary plik `sitemap.xml` z poprzednich wersji paczki można usunąć z serwera (
 - Adres w mapie to domyślnie `https://djblazej.pl`. Inny (np. z `www`) ustawia się przy budowaniu paczki:
   `SITE_URL=https://www.djblazej.pl node wordpress/build-standalone.mjs` (w PowerShellu: `$env:SITE_URL='https://www.djblazej.pl'; node wordpress/build-standalone.mjs`).
   Adres musi być taki, pod jakim strona naprawdę działa (z `www` albo bez, z `https`).
-- Do mapy trafiają tylko strony bez `<meta name="robots" content="noindex">`. Podstrony oznaczone jako szkic (noindex) są pomijane, a skrypt wypisuje je po budowaniu.
+- Do mapy trafiają tylko strony bez `<meta name="robots" content="noindex">` i opublikowane podstrony z panelu (szkice nie). Podstrony oznaczone jako szkic (noindex) są pomijane, a skrypt wypisuje je po budowaniu.
   Po akceptacji treści wystarczy usunąć tę linię z HTML i zbudować paczkę jeszcze raz: podstrona sama pojawi się w mapie.
+  Mapa pomija też strony ukryte w panelu (`/admin` → SEO stron → „Ukryj stronę przed wyszukiwarkami”) i strony z innym adresem kanonicznym, a po zmianie adresu strony w panelu podaje nowy adres.
 - Po wdrożeniu na docelową domenę: w Google Search Console dodaj usługę dla domeny, wejdź w „Mapy witryn” i wpisz `sitemap.xml`.
 - Panel `/admin` ma własny `noindex`, więc nie trafia do wyszukiwarki (nie blokujemy go w `robots.txt`, żeby wyszukiwarka mogła ten znacznik odczytać).
 
 ## SEO: canonical, podgląd w mediach społecznościowych, dane strukturalne, szybkość
 
-Ustawienia są w `wordpress/seo.mjs` (dane firmy, identyfikator GTM, obrazki podglądu i nazwy usług), a tytuły i opisy stron w `<title>` i `<meta name="description">` plików HTML.
-Przy budowaniu paczki trafiają do `cms/seo-data.php`, a `cms/seo.php` wstawia je do każdej strony:
+Ustawienia są w `wordpress/seo.mjs` (dane firmy, identyfikator GTM, obrazki podglądu i nazwy usług), a tytuły i opisy stron w `<title>` i `<meta name="description">` plików HTML
+(klient może je nadpisać w panelu, opis niżej). Przy budowaniu paczki trafiają do `cms/seo-data.php`, a `cms/seo.php` wstawia je do każdej strony:
 
 - **canonical** z adresem strony (bez parametrów typu `?utm_source`), więc wszystkie warianty adresu liczą się w Google jako jedna strona,
-- **Open Graph i Twitter** (tytuł, opis, obrazek 1200 × 630 z `assets/og/`): ładny podgląd linku na Facebooku, Messengerze, WhatsAppie i w innych serwisach,
+- **Open Graph i Twitter** (tytuł, opis, obrazek 1200 × 630 z `assets/og/` albo z panelu): ładny podgląd linku na Facebooku, Messengerze, WhatsAppie i w innych serwisach,
 - **dane strukturalne JSON-LD**: firma (EntertainmentBusiness: nazwa, adres w Sochaczewie, obszar Warszawa i województwo mazowieckie, telefon, e-mail, logo,
-  profile społecznościowe) na każdej stronie, WebSite na stronie głównej i Service na stronach Wedding, Eventy i Studniówki. Bez ocen gwiazdkowych:
-  Google nie pokazuje ich dla opinii wystawianych sobie samemu na własnej stronie,
+  profile społecznościowe) na każdej stronie, WebSite na stronie głównej, Service na stronach Wesela, Eventy i Studniówki (i podstronach z panelu typu „Usługa”) oraz okruszki (BreadcrumbList:
+  Strona główna → podstrona) na każdej podstronie. Bez ocen gwiazdkowych: Google nie pokazuje ich dla opinii wystawianych sobie samemu na własnej stronie,
 - **Google Tag Manager** w nagłówku i zaraz po `<body>` (opis zgód wyżej, w „Zgoda na cookies”). Inny kontener: `GTM_ID=GTM-XXXX node wordpress/build-standalone.mjs`,
   bez GTM: `GTM_ID= node wordpress/build-standalone.mjs`.
 
@@ -174,15 +249,144 @@ Szybkość i porządek:
 - czcionki Montserrat i Lora są na serwerze strony (`assets/fonts/`, tylko znaki łacińskie z polskimi), bez pobierania z Google Fonts; główna czcionka jest wczytywana z wyprzedzeniem,
 - `css/style.css` w paczce jest zminifikowany (ok. 30% mniej), a style i skrypty mają w adresie wersję pliku (`?v=...`), więc przeglądarka trzyma je rok i pobiera nowe tylko po zmianie,
 - ikona strony (`favicon.ico`, ikony 192 px i Apple), opisy logo i przycisków galerii dla czytników ekranu, w stopce każdej strony dane firmy (NAP) i linki do trzech usług,
-- `.htaccess`: kompresja, pamięć podręczna, nagłówki bezpieczeństwa (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) i HSTS (przeglądarka przez rok łączy się tylko przez https).
+- `.htaccess`: kompresja, pamięć podręczna, nagłówki bezpieczeństwa (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) i HSTS (przeglądarka przez rok łączy się tylko przez https),
+- **lżejsza galeria**: w kodzie strony jest tylko 12 pierwszych zdjęć portfolio (strona główna i podstrony). Pozostałe serwer wysyła w `<template>`,
+  więc przeglądarka nie buduje ich i nie pobiera zdjęć, dopóki ktoś nie kliknie „Pokaż więcej” albo filtra. Strona główna ma przez to ok. 440 elementów zamiast ok. 1 130.
+  Zalogowany edytor widzi od razu całą galerię (okno „Galeria” i podmiana zdjęć działają jak wcześniej),
+- **mniejsze zdjęcia na telefonie**: kafelki portfolio mają miniatury 480 px (`assets/portfolio/small/`), zdjęcia z biblioteki rozmiar 400 px, a duże zdjęcia
+  podstron (karuzela Eventy, sale, scena, telewizory na Weselach), postać w hero i portret „O mnie” mają warianty 360-1360 px. Przeglądarka sama wybiera
+  rozmiar pasujący do ekranu (`srcset`), powiększenie zawsze pokazuje pełne zdjęcie. Zdjęcie podmienione przez klienta w edytorze ma jeden rozmiar,
+- **pierwszy ekran ma pierwszeństwo**: zdjęcia 2 i 3 w tle nagłówka podstron pobierają się 1,5 s po wczytaniu strony (przenikanie zaczyna się w tym samym
+  momencie co wcześniej), wstęgi w tle „O mnie” dopiero, gdy sekcja zbliża się do ekranu, a polskie litery są w małych plikach czcionek (13-17 KB zamiast do 75 KB),
+- **Google Tag Manager (ok. 200 KB) wczytuje się z opóźnieniem** (opis w „Zgoda na cookies”). Odchudzenie kontenera (usunięcie zbędnych tagów) zostaje po stronie
+  osoby od SEO (wytyczne, punkt 7.3),
+- **LCP na telefonie** (wytyczne, punkt 7: główne zdjęcie ma się pokazać w mniej niż 2,5 s). Na starcie strona pobiera tylko to, co widać na pierwszym ekranie:
+  telewizory w „W roli Eksperta” na Weselach mają wersje 400 px (11-17 KB zamiast 25-40 KB), karuzela na Eventach pobiera najpierw 3 widoczne zdjęcia,
+  a 4 z tyłu bryły dopiero, gdy karuzela zbliża się do ekranu, przy pierwszym dotknięciu albo 3 s po wczytaniu strony (obrót i tak pokazuje je po kilku sekundach),
+  a ruchome smugi światła w tle karuzeli ruszają sekundę po wczytaniu strony (wcześniej rysowały się od pierwszej klatki, bo ich skraj widać na telefonie).
+  Wypróbowane i odrzucone: `content-visibility` na sekcjach podstron (w pomiarach na zmianę z tą samą paczką bez tej reguły nie przyspieszało, a dwie podstrony
+  zwalniało o ok. 0,15 s).
 
-Obrazki podglądu (`assets/og/*.jpg`) i ikony (`assets/icons/`) są w repozytorium; po zmianie zdjęcia na stronie obrazek podglądu trzeba podmienić osobno (to plik, nie element edytora).
-Sprawdzenie po wdrożeniu: [Test wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) dla strony głównej i jednej usługi oraz
-[Sharing Debugger Facebooka](https://developers.facebook.com/tools/debug/) dla podglądu linku.
+Wyniki Lighthouse (telefon, łącze symulowane jak w PageSpeed Insights, mediany pomiarów na lokalnym serwerze testowym): Wesela 98, LCP ok. 2,4 s
+(wcześniej 2,9 s), Studniówki 97-99, LCP 2,1-2,5 s, strona główna 94-95, LCP 2,6-2,7 s (bez zmian w tym kroku), Eventy 93-97, LCP 2,6-3,2 s
+(najcięższa podstrona: karuzela 3D i efekty świetlne; zejście wyraźnie niżej wymagałoby zmiany wyglądu tej sekcji). Lokalny serwer testowy obsługuje jedno żądanie naraz, a pomiary wahają się o kilka dziesiątych sekundy, więc **miarodajny jest pomiar po wdrożeniu**:
+[PageSpeed Insights](https://pagespeed.web.dev/) dla `https://djblazej.pl/`, `/wesela/`, `/eventy/` i `/studniowki/`, zakładka „Na komórce”, najlepiej 2-3 razy.
+Dane od prawdziwych użytkowników (sekcja „Sprawdź, jak działa strona u Twoich użytkowników” i raport „Podstawowe wskaźniki internetowe” w Search Console)
+pojawiają się po ok. 28 dniach ruchu.
+
+Obrazki podglądu (`assets/og/*.jpg`) i ikony (`assets/icons/`) są w repozytorium. Zdjęcie na stronie i obrazek podglądu linku to dwie osobne rzeczy:
+nowy obrazek podglądu klient ustawia w panelu (`/admin` → SEO stron → „Obrazek podglądu linku”).
+**Dane strukturalne (wytyczne, punkt 9)** są sprawdzone lokalnie na wszystkich stronach serwisu i na przykładowych podstronach z panelu (usługa z FAQ i poradnik):
+poprawny JSON, wymagane pola Google dla firmy, usługi, okruszków, artykułu i FAQ, dane zgodne z tym, co widać na stronie (adres, telefon, e-mail w stopce
+i w polityce prywatności, nazwy i adresy w okruszkach, pytania i odpowiedzi), bez ocen gwiazdkowych. Oficjalne narzędzia potrzebują publicznego adresu, więc
+**po wdrożeniu** sprawdź:
+
+- [Test wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results): strona główna, `/wesela/` i jedna podstrona z panelu z FAQ
+  (oczekiwane: „Elementy menu nawigacyjnego” i ewentualnie „Najczęstsze pytania”, bez błędów; ostrzeżenia o polach opcjonalnych są w porządku),
+- [Schema Markup Validator](https://validator.schema.org/): te same adresy, zero błędów,
+- [Sharing Debugger Facebooka](https://developers.facebook.com/tools/debug/) dla podglądu linku.
+
+Wersji testowej nie da się tak sprawdzić (hasło i `noindex`): w razie potrzeby kod strony (Ctrl+U) można wkleić w zakładce „Kod” obu narzędzi.
+
+## Panel SEO stron i przekierowania
+
+**`/admin` → SEO stron**: lista stron z tytułem, długością opisu i oznaczeniami (ukryta, własny H1, zmieniony adres, własny obrazek). Po kliknięciu „Edytuj”:
+
+- **Tytuł strony (title)** i **Opis (meta description)**: tekst w wynikach Google. Licznik znaków (zalecane ok. 60 i ok. 155) i podgląd wyniku wyszukiwania zmieniają się
+  w trakcie pisania. Puste pole oznacza tekst z projektu (widać go jako podpowiedź). Ten sam tytuł i opis trafiają do podglądu linku (Open Graph).
+- **Nagłówek H1**: puste pole zostawia jako H1 duży napis na górze strony (np. „WEDDING”). Wpisany tekst (np. „DJ na wesele w Krakowie i Małopolsce”) pojawia się nad dużym
+  napisem małymi wersalikami jako H1, a duży napis zostaje ozdobnym tytułem (`<p>`, wygląd bez zmian). Na stronie jest zawsze dokładnie jeden H1.
+- **Adres strony**: np. `/dj-na-wesele/` zamiast `/wesela/` (małe litery, cyfry, myślniki; polskie znaki i spacje zamieniają się same). Po zapisie strona działa pod nowym adresem,
+  stary przekierowuje na nowy (301), a linki w menu, stopkach, przyciskach, mapie strony, canonical i Open Graph zmieniają się same. Przekierowania ze starej strony
+  (np. `/oferta-weselna/`) też prowadzą od razu pod nowy adres. Przy kolejnej zmianie poprzedni adres dostaje przekierowanie automatycznie (widać je w „Przekierowaniach”).
+  Nazwa w menu i okruszkach się nie zmienia (to tekst w edytorze). Adresu strony głównej nie da się zmienić, a zajęte adresy (`/admin/`, `/uploads/` itp. i adresy innych stron) są odrzucane.
+  Adres zmienia się rzadko: Google przenosi pozycję na nowy adres w kilka tygodni.
+- **Adres kanoniczny (canonical)**: zostaw pusty (strona wskazuje samą siebie). Inny adres tylko dla strony, która jest kopią innej; taka strona wypada z mapy strony.
+- **Ukryj stronę przed wyszukiwarkami (noindex)**: strona działa, ale dostaje `<meta name="robots" content="noindex, follow">` i znika z mapy strony.
+- **Obrazek podglądu linku**: nowy plik albo zdjęcie wgrane wcześniej przez edytor. Panel przycina je do 1200 × 630 px (środek kadru, trochę powyżej środka) i zapisuje
+  w `uploads/og/`. Mniejsze niż 600 px szerokości dostaje ostrzeżenie. „Obrazek z projektu strony” wraca do pliku z `assets/og/`.
+  Facebook pamięta stary podgląd: po zmianie wklej adres strony w Sharing Debuggerze i kliknij „Pobierz ponownie”.
+- **Przywróć ustawienia z projektu**: czyści wszystkie pola strony (także adres, wtedy strona wraca pod adres z projektu, a ostatni adres przekierowuje na niego).
+
+**`/admin` → Przekierowania**:
+
+- **Dodaj przekierowanie**: stary adres (np. `/stara-podstrona/`, wystarczy część po domenie) i nowy: strona serwisu (`/eventy/`, `/#kontakt`, podpowiedzi w polu)
+  albo pełny adres innej strony (`https://...`). Przy zapisie panel sprawdza, czy cel istnieje i czy nie powstaje pętla. Przekierowanie do strony serwisu idzie za nią,
+  gdy zmieni się jej adres. Ukośnik na końcu i wielkość liter nie mają znaczenia.
+- **Twoje przekierowania**: lista z przyciskami „Zmień” i „Usuń”. Oznaczenie „cel nie istnieje” pojawia się, gdy wpis prowadzi do usuniętego wpisu albo pliku.
+- **Ze starej strony**: 51 wpisów z `wordpress/redirects.mjs`. „Zmień” tworzy własny wpis o tym samym starym adresie (ma pierwszeństwo; po jego usunięciu wraca wpis z listy),
+  „Wyłącz” sprawia, że adres pokazuje stronę 404.
+- **Reguły dla grup adresów** (tagi i kategorie starego bloga, stare zdjęcia): tylko do wglądu, zmienia się je w projekcie.
+- Gdy pod adresem jest strona, strona ma pierwszeństwo przed przekierowaniem (panel nie pozwala dodać takiego wpisu, a zmiana adresu strony na adres z listy usuwa ten wpis).
+
+Ustawienia są w `data/options.php` (opcje `bb_seo_pages` i `bb_redirects`) i trafiają do historii zmian jak treści z edytora. Zmiana tytułu, opisu, H1 albo adresu ustawia stronie datę zmiany w mapie strony.
+
+## Nowe podstrony (panel `/admin` → Podstrony)
+
+Klient sam dodaje podstrony usług (np. „DJ na wesele Warszawa”) i poradniki, bez programisty. Każda podstrona powstaje z szablonu podstrony Wesela:
+ten sam nagłówek i menu, na dole zawsze formularz „Zapytaj o dostępność terminu” z przyciskami e-mail i telefon, „Zobacz też” i stopka.
+Treść strony jest w kodzie HTML od razu (bez doczytywania skryptem), więc Google widzi całość.
+
+**Nowa podstrona**: nazwa, adres i rodzaj. Adres to małe litery, cyfry i myślniki z ukośnikiem na końcu (np. `/dj-na-wesele-warszawa/`); polskie znaki i spacje
+zamieniają się same, a zajęte adresy (inne strony, `/admin/` itp.) są odrzucane. Rodzaj ustala startowy układ sekcji i dane strukturalne:
+
+| Rodzaj | Sekcje na start | Dane dla Google |
+| --- | --- | --- |
+| Usługa (oferta) | tekst, galeria, opinie, pytania i odpowiedzi | Service (nazwa z H1) |
+| Poradnik (artykuł) | tekst, pytania i odpowiedzi | Article z datą publikacji i zmiany |
+| Inna | tekst | tylko okruszki |
+
+Nowa podstrona to **szkic**: widzi ją tylko zalogowany (z paskiem „Szkic: odwiedzający jeszcze nie widzą tej podstrony” i linkiem do edycji), ma `noindex` i nie ma jej w menu ani w mapie strony.
+Odwiedzający pod tym adresem dostają 404, a gdy adres był dotąd przekierowaniem (np. stary adres z WordPressa), przekierowanie działa dalej aż do publikacji.
+Po zmianie stanu na **Opublikowana** strona działa dla wszystkich, ma pierwszeństwo przed przekierowaniem z tego adresu i trafia do mapy strony (z datą ostatniej zmiany).
+
+**Edycja podstrony** (formularz po kliknięciu „Edytuj”; „Zapisz i zobacz” otwiera stronę po zapisie):
+
+- **Stan i miejsce w menu**: szkic albo opublikowana; link w menu „Oferta” i w stopce, tylko w stopce albo bez linku (wtedy prowadzą do niej linki z innych podstron).
+  Krótka nazwa do menu i stopki: najlepiej jedno, dwa słowa. Gdy w menu są dodatkowe pozycje, menu podstron ma na każdej szerokości ekranu dwa rzędy
+  (u góry logo, „Strona główna”, „Referencje”, „Kontakt”, niżej pozycje oferty); długa nazwa łamie się w swojej pozycji, nie rozpycha strony.
+- **Strona nadrzędna** (np. Wesela): okruszki „Strona główna / Wesela / Nazwa” na stronie i w danych dla Google. Podstrona z własnymi podstronami nie może mieć nadrzędnej (najwyżej dwa poziomy).
+- **Nagłówek strony**: H1 (jeden na stronie; długi tekst sam dostaje mniejszą czcionkę), wstęp pod nim, zdjęcie główne w tle z opisem ALT (nowy plik albo zdjęcie z biblioteki)
+  albo nagłówek bez zdjęcia, rodzaj wydarzenia wybrany na start w formularzu zapytania.
+- **Sekcje**: każda ma nagłówek H2 (z niego powstaje kotwica, np. `[cennik](#cennik)`), strzałki do zmiany kolejności i usuwanie; „Dodaj sekcję” na dole.
+  - *Tekst*: pusty wiersz zaczyna nowy akapit, `### Podtytuł` to nagłówek H3, `- pozycja` lista punktowana, `1. pozycja` lista numerowana, `**ważne**` pogrubienie,
+    `[tekst linku](/eventy/)` link do podstrony, `[zadzwoń](tel:+48502169499)`, `[napisz](mailto:...)`, `[Instagram](https://...)` (inna strona otwiera się w nowej karcie).
+    Ściąga jest w formularzu („Jak formatować tekst”). Link do podstrony, której adres się później zmieni, sam prowadzi pod nowy adres. Inny kod HTML jest pokazywany jako zwykły tekst.
+  - *Galeria zdjęć* (jedna na stronie): zdjęcia z komputera (kilka naraz) albo z biblioteki, opis ALT przy każdym zdjęciu (puste pole jest oznaczone „brak”,
+    a na stronie dostaje opis „Nazwa, zdjęcie N”), kolejność strzałkami. Odwiedzający dostają 12 pierwszych zdjęć, resztę po „Pokaż więcej zdjęć” (jak na Weselach).
+  - *Opinie z Referencji*: zaznacza się wybrane opinie z listy 58 opinii strony Referencje; pod nimi link „Wszystkie opinie”.
+  - *Pytania i odpowiedzi (FAQ)*: pary pytanie i odpowiedź (odpowiedź z tym samym formatowaniem co tekst). Odpowiedzi są w kodzie strony (zwinięte tylko wizualnie),
+    a Google dostaje je też jako dane FAQPage.
+- Limity: 100 podstron, 30 sekcji na podstronie, 120 zdjęć w galerii, 40 pytań.
+
+**SEO podstrony**: tytuł „Nazwa | DJ Błażej Biurkowski” i opis ze wstępu (albo z pierwszego tekstu, ok. 155 znaków) powstają same. Zmienia się je, razem z adresem
+i obrazkiem podglądu linku, w `/admin` → **SEO stron** (podstrona ma tam oznaczenie „podstrona z panelu”, a jej H1 zmienia się w formularzu podstrony).
+Zmiana adresu działa jak przy innych stronach: stary adres przekierowuje (301) na nowy, a linki w menu i treści zmieniają się same.
+
+**Usunięcie podstrony** (przycisk na dole formularza, z potwierdzeniem): strona znika z menu i mapy strony. Jeśli była kiedyś opublikowana, jej adres przekierowuje (301)
+na stronę nadrzędną albo na stronę główną, a przekierowania, które do niej prowadziły, dostają ten sam nowy cel. Szkic, który nigdy nie był opublikowany, po prostu znika.
+Podstrony, ich treść i ustawienia są w `data/options.php` (opcja `bb_custom_pages`) i trafiają do historii zmian, więc usuniętą podstronę można przywrócić w „Historii zmian”.
+
+Szybkość: podstrona używa tych samych stylów i skryptów co Wesela (bez dodatkowych plików), zdjęcie główne ma warianty rozmiarów i pierwszeństwo pobierania,
+a zdjęcia galerii doczytują się przy przewijaniu.
+
+## FAQ nad stopką (panel `/admin` → FAQ nad stopką)
+
+Najczęstsze pytania z odpowiedziami pokazują się **na każdej stronie**: na stronie głównej w sekcji Kontakt tuż nad stopką, na podstronach (także w polityce prywatności i na podstronach dodanych w panelu) na końcu strony, pod formularzem zapytania.
+Pytania rozwijają się po kliknięciu, a odpowiedzi są w kodzie strony, więc widzi je też Google. Pytania są wspólne dla wszystkich stron.
+- Dopóki nikt nie zapisze FAQ w panelu, na stronie jest **cztery pytania przykładowe** (termin, rodzaje wydarzeń, obszar działania, nagłośnienie). Przed publikacją warto je przejrzeć i zamienić na własne.
+- W panelu: poprawa każdego pytania i odpowiedzi, przyciski „↑ Wyżej” i „↓ Niżej” (kolejność na stronie), „Usuń pytanie” (z potwierdzeniem), puste pole „Nowe pytanie” na końcu listy i przycisk „Zapisz i dodaj kolejne”.
+  Każde pytanie potrzebuje odpowiedzi (i odwrotnie), pusty zestaw pól jest pomijany. Można też zmienić nagłówek sekcji (domyślnie „Najczęstsze pytania”) albo odznaczyć „Pokazuj sekcję FAQ na stronie”, żeby schować ją na wszystkich stronach bez kasowania pytań.
+- Odpowiedź ma to samo lekkie formatowanie co sekcje podstron z panelu: pusty wiersz to nowy akapit, `- pozycja` lista, `**ważne**` pogrubienie, `[tekst](adres)` link (ściąga „Jak formatować tekst” jest w formularzu). Inny kod HTML jest pokazywany jako zwykły tekst.
+- Limity: 40 pytań, pytanie do 300 znaków, odpowiedź do 4000 znaków, nagłówek do 80 znaków.
+- Dla zalogowanego pod FAQ na stronie jest link „Edytuj pytania i odpowiedzi w panelu” (odwiedzający go nie widzą).
+- Dane są w `data/options.php` (opcja `bb_faq`) i trafiają do historii zmian, więc poprzednią wersję FAQ można przywrócić w „Historii zmian”. Zapis pustej listy chowa sekcję i nie przywraca pytań przykładowych.
+- Jeśli podstrona z panelu ma własną sekcję pytań, jej nagłówek („Najczęstsze pytania”) może się powtórzyć z nagłówkiem FAQ ze stopki. Wtedy zmień nagłówek jednego z nich (FAQ ze stopki w panelu FAQ, pytania podstrony w jej sekcji).
+- Dane strukturalne FAQPage dla Google dotyczą tylko pytań z sekcji podstrony z panelu; FAQ ze stopki ich nie dodaje (jest taki sam na każdej stronie, a Google ogranicza rozszerzone wyniki z pytaniami).
 
 ## Formularz „Zapytaj o dostępność terminu”
 
-Formularz jest na stronie głównej (sekcja Kontakt, zamiast dawnego okna kontaktowego) i na dole stron Wedding, Eventy i Studniówki. Przyciski „Zarezerwuj już dziś!”,
+Formularz jest na stronie głównej (sekcja Kontakt, zamiast dawnego okna kontaktowego) i na dole stron Wesela, Eventy, Studniówki i podstron dodanych w panelu. Przyciski „Zarezerwuj już dziś!”,
 „Opowiedz nam o swoim wydarzeniu” i przycisk w sekcji głównej przewijają do niego. Pola: imię, e-mail, telefon (wystarczy jedno z nich), data wydarzenia albo „Jeszcze nie wiem”,
 rodzaj wydarzenia (na podstronach usługi wybrany od razu), miejscowość lub sala, liczba gości, wiadomość i zgoda z linkiem do polityki prywatności.
 Błędy pokazują się przy polach, a po wysłaniu w miejscu formularza pojawia się podziękowanie (bez przeładowania strony).
@@ -219,7 +423,7 @@ W motywie WordPressa formularz wysyła e-mail przez `wp_mail` (bez kopii w panel
 
 ## Kopia zapasowa
 
-Wystarczy skopiować dwa foldery: **`data/`** (treści, konto, historia zmian, zapytania z formularza) i **`uploads/`** (wgrane zdjęcia). Reszta to kod, który zawsze można wgrać ponownie.
+Wystarczy skopiować dwa foldery: **`data/`** (treści, ustawienia SEO i przekierowania, konto, historia zmian, zapytania z formularza) i **`uploads/`** (wgrane zdjęcia i obrazki podglądu linku). Reszta to kod, który zawsze można wgrać ponownie.
 Kopię robi się przez FTP albo w panelu hostingu. Warto robić ją raz w miesiącu i przed większymi zmianami.
 
 ## Zapomniane hasło
@@ -250,6 +454,8 @@ ich zawartość nie wyjdzie na zewnątrz.
 - Wgrywane pliki są sprawdzane i zapisywane od nowa (tylko JPG, PNG, WebP), pod losowymi nazwami, a w `uploads/` skrypty nie mogą się wykonywać.
 - Dane leżą w plikach poza dostępem z sieci. Odwiedzający nigdy nie dostają kodu edytora ani danych galerii.
 - Formularz zapytania: dane sprawdzane na serwerze, ochrona przed spamem i limit zapytań (opis wyżej), treści z formularza w panelu wyświetlane jako zwykły tekst (bez wykonywania kodu).
+- Panel SEO i przekierowań: tylko po zalogowaniu, każdy zapis z tokenem sesji, wpisane teksty i adresy zabezpieczone przed wstrzyknięciem kodu, adresy stron i przekierowań
+  nie mogą przejąć panelu ani plików strony, a przekierowania nie mogą tworzyć pętli.
 - Nagłówki bezpieczeństwa w `.htaccess`: strona nie da się osadzić w ramce na obcej stronie, przeglądarka nie zgaduje typów plików, adres strony nie wycieka w pełni do innych serwisów, a HSTS wymusza https.
 
 ## Jeśli coś nie działa
@@ -262,11 +468,19 @@ ich zawartość nie wyjdzie na zewnątrz.
 | Wgrywanie zdjęcia kończy się błędem | zbyt duży plik wobec limitu hostingu (`post_max_size`); zmniejsz zdjęcie do ok. 4000 px z dłuższego boku |
 | Po zalogowaniu nie ma czerwonego przycisku | odśwież stronę z Ctrl+F5; sprawdź, czy przeglądarka nie blokuje ciasteczek tej domeny |
 | Zmiana nie jest widoczna dla odwiedzających | wtyczki/CDN z pamięcią podręczną (np. Cloudflare): wyczyść ich pamięć |
+| Strona zniknęła z Google albo z mapy strony | `/admin` → SEO stron: czy nie ma oznaczenia „ukryta (noindex)” albo „inny canonical” |
+| Po zmianie adresu strony Facebook pokazuje stary podgląd | Sharing Debugger Facebooka → „Pobierz ponownie” |
 | Zapytania z formularza nie przychodzą e-mailem | `/admin` → „Zapytania z formularza”: są tam z dopiskiem „e-mail nie wyszedł”? Wtedy e-mail testowy i poczta w panelu hostingu (funkcja `mail()`, folder spam, skrzynka `formularz@djblazej.pl`) |
+| Wynik PageSpeed niższy niż w opisie wyżej | pierwszy pomiar po wdrożeniu bywa gorszy (pusta pamięć serwera), zmierz 2-3 razy; sprawdź, czy hosting kompresuje (w PageSpeed brak uwagi „Włącz kompresję tekstu”); GTM nie wlicza się do pomiaru, bo wczytuje się dopiero po 3 s |
 
 ## Co jest sprawdzone, a czego nie
 
 Cała warstwa została uruchomiona w prawdziwym PHP 8.3 (w node, ten sam kod co na hostingu) i przetestowana end-to-end (strony, logowanie, zabezpieczenia,
-zapis treści, wgrywanie i przetwarzanie zdjęć z obrotem EXIF, galerie, historia, hasło, wylogowanie). **Nie była uruchomiona na prawdziwym serwerze Apache/LiteSpeed**,
+zapis treści, wgrywanie i przetwarzanie zdjęć z obrotem EXIF, galerie, historia, hasło, wylogowanie, formularz zapytania, panel SEO stron ze zmianą adresu i obrazkami
+podglądu, panel przekierowań, podstrony z panelu (tworzenie, szkic, publikacja, sekcje, menu, mapa strony, usuwanie), galeria z 12 zdjęciami na start i mniejszymi wariantami zdjęć, z pomiarem Lighthouse na telefon przed zmianami i po nich, nazwy wgrywanych plików, wersja testowa z hasłem i noindexem, kontrola paczki produkcyjnej (także celowo zepsute paczki), dane strukturalne na wszystkich stronach, a w przeglądarce karuzela, smugi i przewijanie do formularza). **Nie była uruchomiona na prawdziwym serwerze Apache/LiteSpeed**,
 więc przy pierwszym wdrożeniu sprawdź: stronę główną, podstrony, `/admin`, zapis tekstu i wgranie zdjęcia. Reguły `.htaccess` są standardowe, ale mogą różnić się
 w szczegółach między hostingami.
+
+## Stopka mailowa
+
+Po wgraniu paczki jest pod adresem `https://djblazej.pl/stopka/`. Są tam dwie wersje tej samej krótkiej stopki (jasna i ciemna), przyciski „Kopiuj stopkę” i „Kopiuj kod HTML” oraz instrukcja dla Gmaila, Outlooka, Apple Mail i iPhone'a. Strony nie ma w menu ani w Google. Folderu `stopka/img/` nie należy usuwać ani zmieniać nazw plików: obrazki z niego wczytują się w każdym wysłanym mailu. Żeby zmienić dane w stopce, trzeba poprawić `stopka/dj/index.html` w repozytorium, zbudować paczkę i wgrać aktualizację, a potem skopiować stopkę w programie pocztowym od nowa.

@@ -83,11 +83,11 @@ export const exact = {
 
 export const rules = [
   /* tagi i kategorie starego bloga (129 tagów): do strony o tym samym temacie, reszta na stronę główną */
-  { match: '^/(?:category|tag)/.*studniow', to: '/studniowki/' },
-  { match: '^/(?:category|tag)/.*(?:event|imprez|firmow|urodzin|wydarzen)', to: '/eventy/' },
-  { match: '^/(?:category|tag)/.*(?:wesel|slub|mlod|taniec|dekorac|saksofon|zespol|espol|swiat|swietl|bank|baniek|mydlan|efekt|specjakn|targi|sali|repertuar|scenariusz|przygotowan|przyjec|utwor|oblok|lod)', to: '/wedding/' },
-  { match: '^/(?:category|tag|author|page)/', to: '/' },
-  { match: '^/(?:[^/]+/)*feed/', to: '/' },
+  { match: '^/(?:category|tag)/.*studniow', to: '/studniowki/', label: 'tagi i kategorie starego bloga o studniówkach' },
+  { match: '^/(?:category|tag)/.*(?:event|imprez|firmow|urodzin|wydarzen)', to: '/eventy/', label: 'tagi i kategorie starego bloga o eventach i imprezach' },
+  { match: '^/(?:category|tag)/.*(?:wesel|slub|mlod|taniec|dekorac|saksofon|zespol|espol|swiat|swietl|bank|baniek|mydlan|efekt|specjakn|targi|sali|repertuar|scenariusz|przygotowan|przyjec|utwor|oblok|lod)', to: '/wedding/', label: 'tagi i kategorie starego bloga o weselach' },
+  { match: '^/(?:category|tag|author|page)/', to: '/', label: 'pozostałe tagi, kategorie, autorzy i strony archiwum starego bloga' },
+  { match: '^/(?:[^/]+/)*feed/', to: '/', label: 'kanały RSS starej strony (adresy kończące się na /feed/)' },
   /* dawne zdjęcia z WordPressa (/wp-content/uploads/...): na stronę główną zamiast błędu 404 */
-  { match: '^/wp-content/uploads/', to: '/' }
+  { match: '^/wp-content/uploads/', to: '/', label: 'dawne zdjęcia starej strony (/wp-content/uploads/...)' }
 ];

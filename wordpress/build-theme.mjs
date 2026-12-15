@@ -20,8 +20,10 @@
  *    zostaje wywołanie bb_gallery( 'id' ), które wypisuje kafelki w kolejności zapisanej przez klienta (z dodanymi i bez usuniętych),
  *  - formularz „Zapytaj o dostępność terminu”: w szablonie adres wysyłki (data-endpoint) to trasa REST djblazej/v1/inquiry,
  *    a ustawienia (adresat, nadawca, ile dni kopia zostaje w panelu) trafiają z wordpress/seo.mjs do inc/form.json,
+ *  - pola SEO: <title> i opis strony przez bb_page_title / bb_page_description, linki do podstron przez bb_page_url, a jedyny <h1>
+ *    strony przez bb_h1_tag / bb_h1_extra (inc/seo-fields.php; na hostingu wartości z panelu /admin/seo, w WordPressie tekst z projektu),
  *  - dodaje wp_head() i wp_footer(), style.css z nagłówkiem motywu, index.php oraz pliki z wordpress/theme-src/
- *    (functions.php, editor.php, gallery.php, inquiry.php, edytor js/bb-edit.js i css/bb-edit.css).
+ *    (functions.php, editor.php, gallery.php, inquiry.php, seo-fields.php, edytor js/bb-edit.js i css/bb-edit.css).
  * Pliki źródłowe strony (HTML, CSS, JS) nie są zmieniane, motyw jest zawsze budowany od nowa z ich aktualnej wersji.
  */
 import fs from 'node:fs';
@@ -35,7 +37,9 @@ const dist = path.join(root, 'wordpress', 'dist');
 const out = path.join(dist, 'djblazej');
 const src = path.join(root, 'wordpress', 'theme-src');
 
-fs.rmSync(dist, { recursive: true, force: true });
+/* czyścimy tylko własne pliki: reszta dist/ (paczki na hosting, wersja testowa z hasłem) należy do build-standalone.mjs */
+fs.rmSync(out, { recursive: true, force: true });
+fs.rmSync(path.join(dist, 'djblazej-theme.zip'), { force: true });
 fs.mkdirSync(path.join(out, 'inc'), { recursive: true });
 
 /* ---------- 1. zasoby ---------- */
@@ -72,6 +76,7 @@ fs.copyFileSync(path.join(src, 'functions.php'), path.join(out, 'functions.php')
 fs.copyFileSync(path.join(src, 'editor.php'), path.join(out, 'inc', 'editor.php'));
 fs.copyFileSync(path.join(src, 'gallery.php'), path.join(out, 'inc', 'gallery.php'));
 fs.copyFileSync(path.join(src, 'inquiry.php'), path.join(out, 'inc', 'inquiry.php'));
+fs.copyFileSync(path.join(src, 'seo-fields.php'), path.join(out, 'inc', 'seo-fields.php'));
 /* ustawienia formularza zapytania (wordpress/seo.mjs) */
 const emailRe = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
 if (!emailRe.test(FORM.to) || (FORM.from && !emailRe.test(FORM.from))) throw new Error('wordpress/seo.mjs: niepoprawny adres w ustawieniach formularza (form.to, form.from)');
@@ -239,6 +244,9 @@ function extractGallery(ul, gid, html) {
     const rec = { src: clean, alt };
     const fullRaw = getAttr(host.attrs, home ? 'data-src' : 'href');
     if (fullRaw && /^(\.\.\/)*assets\//.test(fullRaw)) rec.full = stripUp(fullRaw);
+    /* mniejsza miniatura 480 px (assets/portfolio/small/, ta sama nazwa pliku): galeria podaje ją w srcset dla zwykłych kafelków */
+    const small = clean.replace(/^assets\/portfolio\/thumb\//, 'assets/portfolio/small/');
+    if (small !== clean && fs.existsSync(path.join(root, small))) rec.small = small;
     const prev = images[key];
     if (prev && JSON.stringify(prev) !== JSON.stringify(rec)) throw new Error('Kolizja klucza zdjęcia galerii ' + key);
     images[key] = rec;
@@ -407,8 +415,17 @@ const toPhp = (html) => {
   });
   /* miejsce na kod wstawiany zaraz po <body> (np. Google Tag Manager, noscript) */
   h = h.replace(/(<body[^>]*>)/, "$1\n  <?php if ( function_exists( 'wp_body_open' ) ) { wp_body_open(); } ?>");
-  /* linki między stronami: adresy WordPressa */
-  h = h.replace(/href="(?:\.\.\/)?(eventy|studniowki|wedding|referencje-dj-blazej|polityka-prywatnosci-i-plikow-cookies)\/"/g, 'href="<?php echo esc_url( home_url( \'/$1/\' ) ); ?>"');
+  /* linki między stronami: bieżący adres strony (na hostingu adres podstrony można zmienić w panelu, a linki idą za nim) */
+  h = h.replace(/href="(?:\.\.\/)?(eventy|studniowki|wedding|referencje-dj-blazej|polityka-prywatnosci-i-plikow-cookies)\/"/g, 'href="<?php echo esc_url( bb_page_url( \'/$1/\' ) ); ?>"');
+  /* tytuł i opis strony: tekst z projektu albo z panelu SEO (bb_page_title, bb_page_description w inc/seo-fields.php) */
+  const phpQuote = (s) => "'" + s.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+  const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  if ((h.match(/<title>/g) || []).length !== 1 || (h.match(/<meta name="description" content="/g) || []).length !== 1) throw new Error('Strona ma mieć dokładnie jeden <title> i jeden <meta name="description">');
+  h = h.replace(/<title>([^<]*)<\/title>/, (m, t) => `<title><?php echo esc_html( bb_page_title( ${phpQuote(decode(t.trim()))} ) ); ?></title>`);
+  h = h.replace(/<meta name="description" content="([^"]*)">/, (m, d) => `<meta name="description" content="<?php echo esc_attr( bb_page_description( ${phpQuote(decode(d.trim()))} ) ); ?>">`);
+  /* główny nagłówek: <h1>, a gdy w panelu wpisano osobny H1, zwykły napis z nagłówkiem H1 nad nim (wygląd strony się nie zmienia) */
+  if ((h.match(/<h1[\s>]/g) || []).length !== 1 || (h.match(/<\/h1>/g) || []).length !== 1) throw new Error('Strona ma mieć dokładnie jeden <h1>');
+  h = h.replace(/<h1([\s>])/, '<?php bb_h1_extra(); ?><<?php echo bb_h1_tag(); ?>$1').replace('</h1>', '</<?php echo bb_h1_tag(); ?>>');
   h = h.replace(/href="\.\.\/(#[\w-]*)?"/g, (m, hash) => `href="<?php echo esc_url( home_url( '/${hash || ''}' ) ); ?>"`);
   /* formularz zapytania: adres wysyłki (w statycznym podglądzie jest pusty, a skrypt podaje wtedy e-mail i telefon) */
   h = h.replace(/data-endpoint=""/g, 'data-endpoint="<?php echo esc_url( rest_url( \'djblazej/v1/inquiry\' ) ); ?>"');

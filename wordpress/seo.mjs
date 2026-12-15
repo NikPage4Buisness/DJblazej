@@ -49,10 +49,14 @@ export const form = {
 /* Obrazek podglądu linku dla stron bez własnego */
 export const defaultImage = 'assets/og/home.jpg';
 
-/* Ustawienia podstron (adres => ustawienia). service: nazwa usługi do bloku Service w danych strukturalnych. */
+/* Ustawienia podstron (identyfikator strony => ustawienia):
+   service  nazwa usługi do bloku Service w danych strukturalnych,
+   slug     publiczny adres strony, gdy ma być inny niż identyfikator (folder w projekcie). Stary adres przekierowuje wtedy (301)
+            na nowy, a linki w menu, canonical, mapa strony i przekierowania ze starej strony idą za nowym. Klient może go jeszcze
+            zmienić w panelu (/admin/seo). /wedding/ ma adres /wesela/: pary szukają w Google „wesele”, nie „wedding”. */
 export const pages = {
   '/': { image: 'assets/og/home.jpg' },
-  '/wedding/': { image: 'assets/og/wedding.jpg', service: 'Oprawa muzyczna wesel: DJ, wodzirej i muzycy na żywo' },
+  '/wedding/': { slug: '/wesela/', image: 'assets/og/wedding.jpg', service: 'Oprawa muzyczna wesel: DJ, wodzirej i muzycy na żywo' },
   '/eventy/': { image: 'assets/og/eventy.jpg', service: 'Oprawa muzyczna i techniczna eventów i konferencji' },
   '/studniowki/': { image: 'assets/og/studniowki.jpg', service: 'Oprawa muzyczna i techniczna studniówek' },
   '/referencje-dj-blazej/': { image: 'assets/og/referencje.jpg' },

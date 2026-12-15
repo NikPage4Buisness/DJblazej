@@ -1,6 +1,8 @@
 <?php
 /**
- * Panel /admin: pierwsze uruchomienie, logowanie, pulpit, zmiana hasła, historia zmian i zapytania z formularza (/admin/zapytania).
+ * Panel /admin: pierwsze uruchomienie, logowanie, pulpit, zmiana hasła, historia zmian, zapytania z formularza (/admin/zapytania),
+ * SEO stron (/admin/seo) i przekierowania (/admin/przekierowania, oba w cms/seo-admin.php), podstrony tworzone w panelu
+ * (/admin/podstrony, cms/custom-pages-admin.php), pytania FAQ nad stopką (/admin/faq, cms/faq-admin.php).
  * Sama edycja treści odbywa się na stronie (czerwony przycisk po zalogowaniu), tu są tylko sprawy konta.
  */
 
@@ -40,6 +42,34 @@ function bb_admin_page( $title, $body, $wide = false ) {
 		. '.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:#eee;font-size:12px;color:#444}'
 		. '.tag--ok{background:#e8f7ee;color:#14663a}.tag--err{background:#fdecec;color:#9b1c1c}button.btn--small{margin-top:12px;padding:8px 14px;font-size:14px}'
 		. '@media (max-width:560px){article.inq dl{grid-template-columns:1fr}article.inq dt{margin-top:6px}}'
+		/* SEO stron i przekierowania (cms/seo-admin.php) */
+		. 'h2{margin:28px 0 6px;font-size:19px}input[type=url],textarea{width:100%;padding:12px 14px;border:1px solid #bbb;border-radius:10px;font:inherit}textarea{resize:vertical}'
+		. 'input:disabled{background:#f4f4f4;color:#777}.hint{margin:6px 0 0;color:#666;font-size:13.5px}.hint .over{color:#b45309;font-weight:600}'
+		. '.field-err{margin:6px 0 0;color:#9b1c1c;font-size:14px;font-weight:600}label.check{display:flex;gap:10px;align-items:center;margin:12px 0 0;font-weight:400}input[type=file]{max-width:100%;min-width:0}'
+		. '.prefix{display:flex;border:1px solid #bbb;border-radius:10px;overflow:hidden}.prefix span{display:flex;align-items:center;padding:0 10px;background:#f4f4f4;color:#666;font-size:14px;white-space:nowrap}'
+		. '.prefix input[type=text]{min-width:0;border:0;border-radius:0;padding-left:3px}fieldset{min-width:0;margin:24px 0 0;padding:12px 16px 16px;border:1px solid #ddd;border-radius:12px}legend{padding:0 6px;font-weight:600}'
+		. '.og-preview{display:block;max-width:100%;height:auto;margin:4px 0 6px;border-radius:8px;background:#eee}'
+		. '.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:290px;overflow:auto;margin-top:8px}.lib__item{position:relative;margin:0;cursor:pointer}'
+		. '.lib__item input{position:absolute;top:6px;left:6px;margin:0}.lib__item img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:3px solid transparent;border-radius:8px}.lib__item input:checked+img{border-color:#e0262f}'
+		. '.snippet{margin:14px 0 0;padding:14px 16px;border:1px solid #e5e5e5;border-radius:12px;font-family:Arial,sans-serif}.snippet span{display:block}.snippet__url{font-size:13px;color:#4d5156}'
+		. '.snippet__title{margin:2px 0;font-size:19px;line-height:1.3;color:#1a0dab}.snippet__desc{font-size:14px;line-height:1.5;color:#4d5156}'
+		. 'ul.list--seo li,ul.list--redir li{align-items:flex-start}.list--redir .redir{overflow-wrap:anywhere}.list--redir code{padding:1px 5px;border-radius:5px;background:#f4f4f4;font-size:13.5px}'
+		. '.actions{display:flex;flex:none;gap:6px}.actions form{margin:0}.actions .btn,.actions button,ul.list a.btn{margin:0}.btn--small{padding:8px 14px;font-size:14px}li.is-off .redir{opacity:.55}'
+		. '@media (max-width:560px){ul.list--seo li,ul.list--redir li{flex-direction:column}.prefix span{display:none}}'
+		/* podstrony z panelu (cms/custom-pages-admin.php) */
+		. 'select{width:100%;padding:11px 12px;border:1px solid #bbb;border-radius:10px;font:inherit;background:#fff}.cp-label{margin:18px 0 4px;font-weight:600}'
+		. '.cp-default{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.cp-status{display:flex;flex-wrap:wrap;gap:4px 22px}'
+		. '.cp-block{background:#fafafa}.cp-block__ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.cp-block__ops button,.cp-add button,.cp-photo__ops button{margin:0}'
+		. '.cp-del{color:#9b1c1c}.cp-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0}.cp-add span{font-weight:600;margin-right:4px}'
+		. '.cp-save{position:sticky;bottom:0;display:flex;gap:10px;margin:18px -28px -28px;padding:4px 28px 18px;background:linear-gradient(rgba(255,255,255,0),#fff 30%)}.cp-save button{margin-top:14px}'
+		. '.cp-photos{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}.cp-photo{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;padding:10px;border:1px solid #e5e5e5;border-radius:10px;background:#fff}'
+		. '.cp-photo label{margin-top:0}.cp-photo__ops{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.cp-photo__ops label.check{margin:0 8px 0 0}'
+		. '.cp-thumb{display:block;width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eee}.cp-photo .cp-thumb{max-width:none}'
+		. '.cp-lib{margin-top:12px}.cp-lib summary,.cp-help summary{cursor:pointer;color:#c01820;font-weight:600}'
+		. '.cp-ops{max-height:420px;overflow:auto;margin-top:10px;padding:4px 12px;border:1px solid #e5e5e5;border-radius:10px;background:#fff}.cp-op{align-items:flex-start;font-size:14px}.cp-op input{margin-top:4px}'
+		. '.cp-qa{margin-top:14px;padding:12px;border:1px solid #e5e5e5;border-radius:10px;background:#fff}.cp-qa label:first-child{margin-top:0}.cp-qa--new{border-style:dashed}'
+		. '.cp-help{margin:12px 0;padding:12px 16px;border-radius:10px;background:#f4f4f4;font-size:14px}.cp-help code{padding:1px 5px;border-radius:5px;background:#fff;font-size:13px}.cp-help ul{padding-left:20px}'
+		. '@media (max-width:560px){.cp-photo{grid-template-columns:80px 1fr}.cp-save{margin-inline:-20px;padding-inline:20px}}@media (max-width:440px){.cp-photo{grid-template-columns:1fr}.cp-photo .cp-thumb{max-width:200px}}'
 		. '</style></head><body><div class="card' . ( $wide ? ' card--wide' : '' ) . '">' . $body . '</div></body></html>';
 	exit;
 }
@@ -157,7 +187,7 @@ function bb_admin( $path ) {
 		}
 		bb_admin_page(
 			'Historia zmian',
-			'<h1>Historia zmian</h1><p class="muted">Przed każdym zapisem strona zapamiętuje poprzedni stan treści (teksty, zdjęcia, linki, galerie). Tu możesz do niego wrócić. Pamiętanych jest 60 ostatnich zapisów.</p>'
+			'<h1>Historia zmian</h1><p class="muted">Przed każdym zapisem strona zapamiętuje poprzedni stan treści (teksty, zdjęcia, linki, galerie, pytania FAQ, ustawienia SEO i przekierowania). Tu możesz do niego wrócić. Pamiętanych jest 60 ostatnich zapisów.</p>'
 			. $msg . ( $rows ? '<ul class="list">' . $rows . '</ul>' : '<p>Nie ma jeszcze zapisanych zmian.</p>' )
 			. '<p><a class="btn btn--light" href="' . bb_h( $admin ) . '">Wróć</a></p>'
 		);
@@ -170,6 +200,27 @@ function bb_admin( $path ) {
 		bb_admin_page( 'Zapytania z formularza', bb_inquiry_admin_body( $admin, $msg ), true );
 	}
 
+	/* --- SEO stron i przekierowania (cms/seo-admin.php) --- */
+	if ( '/admin/seo' === $path ) {
+		bb_load_theme();
+		bb_admin_page( 'SEO stron', bb_seo_admin( $admin, $method ), true );
+	}
+	if ( '/admin/przekierowania' === $path ) {
+		bb_load_theme();
+		bb_admin_page( 'Przekierowania', bb_redirects_admin( $admin, $method ), true );
+	}
+	/* --- podstrony tworzone w panelu (cms/custom-pages-admin.php) --- */
+	if ( '/admin/podstrony' === $path ) {
+		bb_load_theme();
+		bb_admin_page( 'Podstrony', bb_cp_admin( $admin, $method ), true );
+	}
+
+	/* --- FAQ nad stopką (cms/faq-admin.php) --- */
+	if ( '/admin/faq' === $path ) {
+		bb_load_theme();
+		bb_admin_page( 'FAQ', bb_faq_admin( $admin, $method ), true );
+	}
+
 	/* --- pulpit --- */
 	bb_load_theme();
 	$inquiries = count( bb_inquiries() );
@@ -177,9 +228,13 @@ function bb_admin( $path ) {
 		'Panel',
 		'<h1>Panel</h1><p class="muted">Zalogowano jako ' . bb_h( $session['user'] ) . '.</p>'
 		. '<p>Treści zmieniasz bezpośrednio na stronie: otwórz ją, kliknij czerwony przycisk <strong>Edytuj</strong> w lewym dolnym rogu i klikaj w teksty, zdjęcia, linki lub portfolio.</p>'
-		. '<div class="grid"><a class="btn" href="' . bb_h( home_url( '/' ) ) . '">Strona główna</a><a class="btn" href="' . bb_h( home_url( '/eventy/' ) ) . '">Eventy</a>'
-		. '<a class="btn" href="' . bb_h( home_url( '/studniowki/' ) ) . '">Studniówki</a><a class="btn" href="' . bb_h( home_url( '/wedding/' ) ) . '">Wedding</a></div>'
+		. '<div class="grid"><a class="btn" href="' . bb_h( bb_page_url( '/' ) ) . '">Strona główna</a><a class="btn" href="' . bb_h( bb_page_url( '/eventy/' ) ) . '">Eventy</a>'
+		. '<a class="btn" href="' . bb_h( bb_page_url( '/studniowki/' ) ) . '">Studniówki</a><a class="btn" href="' . bb_h( bb_page_url( '/wedding/' ) ) . '">Wesela</a></div>'
 		. '<p style="margin-top:20px"><a href="' . bb_h( $admin . '/zapytania' ) . '"><strong>Zapytania z formularza (' . (int) $inquiries . ')</strong></a><br>'
+		. '<a href="' . bb_h( $admin . '/podstrony' ) . '">Podstrony: nowe podstrony usług i poradniki</a><br>'
+		. '<a href="' . bb_h( $admin . '/faq' ) . '">FAQ nad stopką: pytania i odpowiedzi</a><br>'
+		. '<a href="' . bb_h( $admin . '/seo' ) . '">SEO stron: tytuły, opisy, adresy, obrazki podglądu</a><br>'
+		. '<a href="' . bb_h( $admin . '/przekierowania' ) . '">Przekierowania</a><br>'
 		. '<a href="' . bb_h( $admin . '/history' ) . '">Historia zmian i przywracanie</a><br><a href="' . bb_h( $admin . '/password' ) . '">Zmiana hasła</a><br><a href="' . bb_h( $admin . '/logout' ) . '">Wyloguj</a></p>'
 	);
 }

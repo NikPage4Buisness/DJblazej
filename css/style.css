@@ -5,14 +5,20 @@
 
 /* Czcionki z własnego serwera (WOFF2, podzbiory latin i latin-ext z Google Fonts; licencja SIL OFL). Wcześniej z fonts.googleapis.com,
    co blokowało wyświetlanie strony. Krój zmienny: jeden plik obejmuje wszystkie grubości. Nagłówki (Montserrat) są wczytywane
-   z wyprzedzeniem przez <link rel="preload"> w <head> stron. */
-@font-face { font-family: "Lora"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+   z wyprzedzeniem przez <link rel="preload"> w <head> stron.
+   Polskie litery są w małych plikach *-latin-ext-a (tylko zakres U+0100-017F, ok. 13-17 KB), więc zwykła strona nie pobiera całego latin-ext
+   (do 75 KB). Pełny latin-ext zostaje dla rzadkich znaków spoza tego zakresu i pobiera się tylko, gdy taki znak jest w tekście. */
+@font-face { font-family: "Lora"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-italic-latin-ext-a.woff2") format("woff2"); unicode-range: U+0100-017F; }
+@font-face { font-family: "Lora"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0180-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Lora"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-italic-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Lora"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-normal-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Lora"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-normal-latin-ext-a.woff2") format("woff2"); unicode-range: U+0100-017F; }
+@font-face { font-family: "Lora"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-normal-latin-ext.woff2") format("woff2"); unicode-range: U+0180-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Lora"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/lora-normal-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-italic-latin-ext-a.woff2") format("woff2"); unicode-range: U+0100-017F; }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0180-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Montserrat"; font-style: italic; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-italic-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-normal-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-normal-latin-ext-a.woff2") format("woff2"); unicode-range: U+0100-017F; }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-normal-latin-ext.woff2") format("woff2"); unicode-range: U+0180-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("../assets/fonts/montserrat-normal-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
@@ -132,6 +138,10 @@ body.is-loaded .loader__inner { opacity: 0; transform: scale(.94); }
 body.is-loaded .loader__panel--top { transform: translateY(-101%); transition-delay: .15s; }
 body.is-loaded .loader__panel--bottom { transform: translateY(101%); transition-delay: .15s; }
 body.is-ready .loader { display: none; }
+/* Pierwszy ekran jest narysowany od razu pod ekranem ładowania (w pełnym kolorze, tylko przesunięty i rozmyty), a gdy panele się
+   rozsuwają, wjeżdża na miejsce. Odwiedzający widzi to samo co wcześniej, a przeglądarka (i Google w pomiarze LCP) ma treść gotową
+   od pierwszego wyświetlenia, zamiast czekać na koniec ekranu ładowania. */
+body.is-loading #home [data-reveal], body.is-loading .hero__portrait img { opacity: 1; }
 
 /* ---------- CURTAIN ---------- */
 .curtain {
@@ -355,6 +365,21 @@ h1[data-reveal], h2[data-reveal] {
 }
 [data-reveal].is-in { opacity: 1; transform: none; }
 h1[data-reveal].is-in, h2[data-reveal].is-in { filter: none; }
+/* własny nagłówek H1 z panelu SEO: duży tytuł strony zostaje jako <p> (ten sam wygląd i to samo wejście),
+   a nad nim pojawia się mały nagłówek .seo-h1 z tekstem z panelu */
+:where(p.hero__title, p.sec-head__title)[data-reveal] {
+  transform: translateY(48px) skewY(2deg);
+  transform-origin: left bottom;
+  filter: blur(6px);
+  transition: opacity 1s var(--ease), transform 1.3s var(--ease), filter 1s var(--ease);
+}
+:where(p.hero__title, p.sec-head__title)[data-reveal].is-in { filter: none; transform: none; }
+.seo-h1 {
+  margin: 0 0 clamp(8px, 1.4vh, 14px);
+  font-family: var(--f-head); font-size: 11.5px; font-weight: 700; line-height: 1.5;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--hero-text, var(--muted));
+}
+.subhero .seo-h1, .legal-hero .seo-h1, .sub-dark .seo-h1 { color: var(--cream); }
 .draw-line[data-reveal] { opacity: 1; transform: scaleX(0); }
 .draw-line[data-reveal].is-in { transform: scaleX(1); }
 
@@ -701,9 +726,11 @@ body.is-loaded .hero__portrait img { opacity: 1; transform: none; }
 }
 .about::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: url("../assets/ribbons.webp") 0% 70% / cover no-repeat;
+  background: 0% 70% / cover no-repeat;
   opacity: .75;
 }
+/* wstęgi pobierają się dopiero, gdy sekcja zbliża się do ekranu (klasa is-near z js/main.js), a nie razem z pierwszym ekranem */
+.about.is-near::before { background-image: url("../assets/ribbons.webp"); }
 /* zdjęcie wypełnia pole na prawo od tekstu: tak wysokie, jak się da (do 92% ekranu),
    stoi na dole sekcji i jest wyśrodkowane w wolnym miejscu */
 .about__portrait {
@@ -1403,7 +1430,7 @@ body.is-loaded .hero__portrait img { opacity: 1; transform: none; }
 .subhead__offer { display: flex; align-items: center; gap: clamp(10px, 1.8vw, 36px); padding-inline: clamp(10px, 1.8vw, 36px); border-inline: 1px solid var(--line); }
 .subhead__contact { padding-inline: clamp(11px, 1.6vw, 18px) !important; border: 1px solid currentColor !important; border-radius: 999px; }
 .subhead__contact:hover { background: var(--ink); color: var(--cream); border-color: var(--ink) !important; }
-/* telefon i wąskie okno (do 860 px): dwa rzędy. Góra: logo, „Strona główna” i „Kontakt”; dół: Eventy, Studniówki, Wedding rozłożone na całą szerokość.
+/* telefon i wąskie okno (do 860 px): dwa rzędy. Góra: logo, „Strona główna” i „Kontakt”; dół: Eventy, Studniówki, Wesela (i podstrony dodane w panelu do menu) rozłożone na całą szerokość.
    Napisy mają rozmiar z vw (Fill container), więc zawsze mieszczą się w szerokości ekranu, od 320 px wzwyż */
 @media (max-width: 860px) {
   .subhead { flex-wrap: wrap; row-gap: 6px; align-items: center; padding-bottom: 10px; }
@@ -1425,6 +1452,10 @@ body.is-loaded .hero__portrait img { opacity: 1; transform: none; }
 }
 .subhero__bg { position: absolute; inset: 0; z-index: -2; }
 .subhero__bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03); animation: subHeroFade 24s linear infinite; will-change: opacity, transform; filter: saturate(.9) contrast(.96); }
+/* zdjęcia 2 i 3 mają loading="lazy" i do wczytania strony są ukryte, więc nie zabierają łącza pierwszemu (największy element ekranu);
+   js/sub.js odsłania je po zdarzeniu load i ustawia opóźnienia animacji tak, żeby przenikanie szło w tym samym rytmie co od wejścia */
+.subhero__bg:not(.is-ready) img:not(:first-child) { display: none; }
+.subhero__bg:not(.is-ready) img:first-child { animation: none; opacity: 1; }
 .subhero__bg img:nth-child(1) { animation-delay: -2s; }
 .subhero__bg img:nth-child(2) { animation-delay: 6s; }
 .subhero__bg img:nth-child(3) { animation-delay: 14s; }
@@ -2272,4 +2303,129 @@ body.is-loaded .hero__portrait img { opacity: 1; transform: none; }
   .foot-info { flex-direction: column; align-items: center; text-align: center; }
   .foot-info__firm { text-align: center; }
   .foot-info__nav { justify-content: center; }
+}
+
+/* =========================================================
+   PODSTRONY Z PANELU (/admin/podstrony, szablon page-custom.php z podstrony Wesela): nagłówek z jednym zdjęciem, sekcje tekstu,
+   galeria (style portfolio podstron), opinie (style strony Referencje) i pytania z odpowiedziami. Treść wpisuje klient, więc
+   style muszą znieść długie nagłówki, długie słowa i dowolną liczbę akapitów.
+   ========================================================= */
+/* jedno zdjęcie w tle nagłówka: bez przenikania (animacja jest dla trzech zdjęć) */
+.subhero__bg--single img { animation: none; opacity: 1; transform: none; }
+/* H1 wpisany w panelu bywa długi: łamie się na kilka wierszy, najdłuższe słowo mieści się w wierszu (--fit z PHP), najwyżej 16% wysokości ekranu na wiersz.
+   Długi H1 (--fit-l z PHP, od liczby znaków) mieści się w ok. 3 wierszach, ale nie robi się mniejszy niż 30 px (na telefonie wtedy więcej wierszy) */
+.subhero--custom .subhero__head .sec-head__title { font-size: min(calc(99cqw / var(--fit, 8)), max(30px, calc(99cqw / var(--fit-l, 1))), 16svh, 150px); line-height: .95; text-wrap: balance; overflow-wrap: break-word; }
+.subhero--custom .subhero__copy .subhero__lead { font-size: clamp(16px, 1.6vw, 26px); line-height: 1.2; }
+.subhero--custom .subhero__lead a { text-decoration: underline; text-underline-offset: .15em; }
+/* sekcje: kolejne sekcje tekstu na tym samym tle bez podwójnego odstępu */
+.cp-sec--text + .cp-sec--text, .cp-sec--faq + .cp-sec--text, .cp-sec--text + .cp-sec--faq { padding-top: 0; }
+.cp-sec--opinions { background: var(--paper); border-block: 1px solid var(--line); }
+.cp-head { margin-bottom: clamp(18px, 3vh, 30px); }
+.cp-head__title { margin: 0; font-family: var(--f-head); font-weight: 800; font-size: clamp(26px, 1.4vw + 18px, 44px); line-height: 1.1; letter-spacing: -.012em; color: var(--ink); text-wrap: balance; overflow-wrap: break-word; scroll-margin-top: 90px; }
+.cp-head .draw-line { margin-top: 14px; }
+.cp-prose { font-family: var(--f-text); font-size: clamp(16px, .3vw + 15px, 18px); line-height: 1.75; color: var(--text); overflow-wrap: break-word; }
+.cp-prose p { margin: 0 0 1em; }
+.cp-prose > :last-child { margin-bottom: 0; }
+.cp-prose h3 { margin: 1.7em 0 .5em; font-family: var(--f-head); font-weight: 700; font-size: clamp(18px, .5vw + 15px, 22px); line-height: 1.3; color: var(--ink); }
+.cp-prose > h3:first-child { margin-top: 0; }
+.cp-prose ul, .cp-prose ol { margin: 0 0 1.2em; padding-left: 1.35em; }
+.cp-prose ul { list-style: disc; }      /* ogólne style zerują wygląd list, w treści z panelu kropki i numery mają być widoczne */
+.cp-prose ol { list-style: decimal; }
+.cp-prose li { margin: 0 0 .45em; padding-left: .2em; }
+.cp-prose li::marker { color: var(--muted); }
+.cp-prose strong { color: var(--ink); font-weight: 700; }
+.cp-prose a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.cp-prose a:hover, .cp-prose a:focus-visible { text-decoration-thickness: 2px; }
+/* pytania i odpowiedzi: odpowiedź jest w kodzie strony, <details> tylko ją zwija */
+.cp-faq { border-top: 1px solid var(--line); }
+.cp-faq__item { border-bottom: 1px solid var(--line); }
+.cp-faq__item summary { position: relative; display: block; padding: clamp(16px, 2.4vh, 22px) 44px clamp(16px, 2.4vh, 22px) 0; font-family: var(--f-head); font-weight: 700; font-size: clamp(16px, .6vw + 14px, 20px); line-height: 1.35; color: var(--ink); cursor: pointer; list-style: none; }
+.cp-faq__item summary::-webkit-details-marker { display: none; }
+.cp-faq__item summary::before, .cp-faq__item summary::after { content: ""; position: absolute; right: 8px; top: 50%; width: 16px; height: 2px; margin-top: -1px; background: currentColor; transition: transform .35s var(--ease); }
+.cp-faq__item summary::after { transform: rotate(90deg); }
+.cp-faq__item[open] summary::after { transform: rotate(0deg); }
+.cp-faq__item summary:hover, .cp-faq__item summary:focus-visible { color: #000; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.cp-faq__a { padding: 0 0 clamp(18px, 2.6vh, 26px); }
+.cp-more { margin: clamp(18px, 3vh, 30px) 0 0; text-align: center; font-family: var(--f-head); font-weight: 700; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+.cp-more a { border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+/* więcej pozycji w menu podstron (podstrony dodane w panelu do menu): na każdej szerokości dwa rzędy jak na telefonie
+   (u góry logo, „Strona główna”, „Referencje”, „Kontakt”; niżej pozycje oferty na środku, w razie potrzeby w kilku wierszach).
+   Nazwy wpisuje klient, więc długa nazwa łamie się w swojej pozycji zamiast wychodzić poza ekran */
+.subhead__offer:has(> a:nth-child(4)) { flex-wrap: wrap; justify-content: center; }
+.subhead__offer:has(> a:nth-child(4)) a { white-space: normal; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+@media (min-width: 861px) {
+  .subhead:has(.subhead__offer > a:nth-child(4)) { flex-wrap: wrap; row-gap: 6px; padding-bottom: 10px; }
+  .subhead:has(.subhead__offer > a:nth-child(4)) .subhead__nav { display: contents; }
+  .subhead:has(.subhead__offer > a:nth-child(4)) .subhead__logo { order: 1; margin-right: auto; }
+  .subhead:has(.subhead__offer > a:nth-child(4)) .subhead__nav > a:not(.subhead__contact) { order: 2; }
+  .subhead:has(.subhead__offer > a:nth-child(4)) .subhead__contact { order: 3; }
+  .subhead__offer:has(> a:nth-child(4)) { order: 4; flex: 0 0 100%; column-gap: clamp(22px, 2.6vw, 44px); padding: 6px 0 0; border-inline: 0; border-top: 1px solid rgba(236, 235, 232, .22); }
+}
+@media (max-width: 860px) {
+  .subhead__offer:has(> a:nth-child(4)) { column-gap: clamp(14px, 4vw, 26px); }
+}
+/* odstęp treści nagłówka podstrony od menu: menu leży nad zdjęciem (position: absolute), więc miejsce na nie rezerwuje odstęp u góry.
+   --subhead-h to wysokość menu: tu przybliżenie (dwa rzędy na telefonie, trzeci przy dodatkowych pozycjach), js/sub.js wpisuje zmierzoną.
+   Odstęp z projektu zostaje, gdy jest większy */
+@media (max-width: 860px) {
+  :root { --subhead-h: calc(96px + 2.9vw); }
+  :root:has(.subhead__offer > a:nth-child(4)) { --subhead-h: calc(132px + 4.5vw); }
+  :root:has(.subhead__offer > a:nth-child(7)) { --subhead-h: calc(168px + 6vw); }
+}
+@media (min-width: 861px) {
+  :root:has(.subhead__offer > a:nth-child(4)) { --subhead-h: calc(var(--header-h) + 48px); }
+}
+.subhero { padding-top: max(calc(var(--header-h) + clamp(24px, 6vh, 72px)), calc(var(--subhead-h, 0px) + clamp(18px, 3vh, 32px))); }
+.legal-hero { padding-top: max(calc(var(--header-h) + clamp(44px, 10vh, 120px)), calc(var(--subhead-h, 0px) + clamp(28px, 5vh, 56px))); }
+/* pasek dla zalogowanego na podstronie z panelu (szkic, link do edycji) */
+.cp-admin { position: fixed; z-index: 9990; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: min(460px, calc(100vw - 24px)); padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--cream); font: 600 13px/1.45 var(--f-head); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.cp-admin--draft { background: #8a5a00; }
+.cp-admin a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+
+/* ===================================================================
+   SZYBKOŚĆ NA TELEFONIE (wytyczne SEO, punkt 7: LCP poniżej 2,5 s)
+   =================================================================== */
+/* Sprawdzone i odrzucone: content-visibility na sekcjach podstron. W pomiarach na zmianę (ta sama paczka z regułą i bez)
+   nie przyspieszało, a na Weselach i Studniówkach opóźniało pierwsze rysowanie o ok. 0,15 s, więc go nie ma.
+   Karuzela na Eventach: na starcie widać trzy zdjęcia (środkowe i dwa boczne); cztery z tyłu bryły pobierają się dopiero
+   gdy karuzela zbliża się do ekranu, przy pierwszym dotknięciu albo 3 s po załadowaniu strony (offer.js dodaje is-all),
+   zanim obrót je pokaże. */
+.carousel__track:not(.is-all) .carousel__item:nth-child(n+3):not(:last-child) img { display: none; }
+
+/* =========================================================
+   FAQ NAD STOPKĄ (cms/faq.php, pytania edytuje się w panelu /admin/faq): rozwijane pytania na ciemnym tle jak Kontakt.
+   Na stronie głównej sekcja leży w Kontakcie tuż przed stopką, na podstronach na końcu <main>. Odpowiedzi są w kodzie
+   strony (<details> tylko je zwija), więc widzi je też Google. Treść wpisuje klient, więc długie słowa łamią się w swoim polu.
+   ========================================================= */
+.faq { width: 100%; padding: clamp(48px, 8vh, 96px) var(--gutter); background: var(--ink); color: var(--cream); text-align: left; border-top: 1px solid var(--line-light); }
+.faq__inner { max-width: 860px; margin-inline: auto; }
+.faq__title { margin: 0 0 clamp(18px, 3vh, 30px); font-family: var(--f-head); font-weight: 800; font-size: clamp(26px, 1.4vw + 18px, 40px); line-height: 1.1; letter-spacing: -.012em; color: var(--cream); text-wrap: balance; overflow-wrap: break-word; }
+.faq__list { border-top: 1px solid var(--line-light); }
+.faq__item { border-bottom: 1px solid var(--line-light); }
+.faq__item summary { position: relative; display: block; padding: clamp(16px, 2.4vh, 22px) 44px clamp(16px, 2.4vh, 22px) 0; font-family: var(--f-head); font-weight: 700; font-size: clamp(16px, .6vw + 14px, 20px); line-height: 1.35; color: var(--cream); cursor: pointer; list-style: none; overflow-wrap: break-word; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::before, .faq__item summary::after { content: ""; position: absolute; right: 8px; top: 50%; width: 16px; height: 2px; margin-top: -1px; background: currentColor; transition: transform .35s var(--ease); }
+.faq__item summary::after { transform: rotate(90deg); }
+.faq__item[open] summary::after { transform: rotate(0deg); }
+.faq__item summary:hover, .faq__item summary:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.faq__item summary:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.faq__a { padding: 0 44px clamp(18px, 2.6vh, 26px) 0; font-family: var(--f-text); font-size: clamp(15px, .3vw + 14px, 17px); line-height: 1.75; color: rgba(236, 235, 232, .8); overflow-wrap: break-word; }
+.faq__a p { margin: 0 0 1em; font-family: inherit; }
+.faq__a > :last-child { margin-bottom: 0; }
+.faq__a h3 { margin: 1.4em 0 .5em; font-family: var(--f-head); font-weight: 700; font-size: 1.1em; line-height: 1.3; color: var(--cream); }
+.faq__a > h3:first-child { margin-top: 0; }
+.faq__a ul, .faq__a ol { margin: 0 0 1.1em; padding-left: 1.35em; }
+.faq__a ul { list-style: disc; }      /* ogólne style zerują wygląd list, w odpowiedziach kropki i numery mają być widoczne */
+.faq__a ol { list-style: decimal; }
+.faq__a li { margin: 0 0 .4em; padding-left: .2em; }
+.faq__a li::marker { color: rgba(236, 235, 232, .55); }
+.faq__a strong { color: var(--cream); font-weight: 700; }
+.faq__a a { color: var(--cream); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.faq__a a:hover, .faq__a a:focus-visible { color: #fff; text-decoration-thickness: 2px; }
+.faq__edit { margin: 18px 0 0; font-family: var(--f-head); font-size: 12px; letter-spacing: .08em; color: rgba(236, 235, 232, .55); }
+.faq__edit a { color: inherit; border-bottom: 1px solid rgba(236, 235, 232, .35); }
+.faq__edit a:hover, .faq__edit a:focus-visible { color: var(--cream); border-color: currentColor; }
+@media (max-width: 560px) {
+  .faq__item summary { padding-right: 34px; }
+  .faq__a { padding-right: 0; }
 }

@@ -85,7 +85,7 @@ function bb_link_resolve( $key, $over = null ) {
 		return '';
 	}
 	$def = $defaults[ $key ];
-	return ! empty( $def['page'] ) ? home_url( $def['href'] ) : $def['href'];
+	return ! empty( $def['page'] ) ? bb_page_url( $def['href'] ) : $def['href'];
 }
 
 // Funkcje używane w szablonach (wypisują oczyszczoną wartość atrybutu).

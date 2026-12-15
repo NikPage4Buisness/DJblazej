@@ -1,0 +1,60 @@
+# Adresy przekierowywane 301 w opublikowanej stronie (wordpress/build-standalone.mjs pilnuje, żeby żaden nie zniknął).
+# Plik uzupełnia budowanie paczki; dopisuj nowe przekierowania w wordpress/redirects.mjs, nie tutaj.
+/aktualnosci/
+/atrakcje-na-weselach/
+/atrakcje-na-weselach/pierwszy-taniec/
+/category-sitemap.xml
+/category/dekoracje-weselne/
+/category/dj-na-wesele/
+/category/eventy/
+/category/impreza/
+/category/impreza/dj-na-impreze/
+/category/pierwszy-taniec/
+/category/studniowka/
+/category/wesele/
+/category/zespol-na-wesele/
+/comments/feed/
+/dekoracje-na-weselu/
+/dj-i-muzyka-na-wesele/
+/dj-i-oprawa-muzyczna-wesela/
+/dj-na-impreze-w-warszawie/
+/dj-na-impreze/
+/dj-na-wesele-w-warszawie-czy-zespol/
+/dj-na-wesele/
+/dj-na-weselu/
+/dj-wodzirej/
+/duet-saksofonistek/
+/feed/
+/kontak-dj-blazej/
+/kontakt/
+/monika-pawel/
+/nowoczesne-studniowki/
+/oferta-2/
+/oferta-eventy/
+/oferta-studniowkowa/
+/oferta-weselna/
+/oferta/
+/oprawa-muzyczna-wesela/
+/page-sitemap.xml
+/pierwszy-taniec-mlodej-pary/
+/portfolio-video/
+/portfolio-zdjecia/
+/portfolio/
+/post-sitemap.xml
+/post_tag-sitemap.xml
+/profesjonalny-dj-weselu/
+/repertuar-muzyczny-na-wesele/
+/saksofon-na-wesele/
+/saksofonista-na-przyjeciu-weselnym/
+/sitemap.rss
+/sitemap_index.xml
+/studniowka/
+/the-gentleman/
+/wedding/
+/zespol-na-wesele/
+regex ^/(?:[^/]+/)*feed/
+regex ^/(?:category|tag)/.*(?:event|imprez|firmow|urodzin|wydarzen)
+regex ^/(?:category|tag)/.*(?:wesel|slub|mlod|taniec|dekorac|saksofon|zespol|espol|swiat|swietl|bank|baniek|mydlan|efekt|specjakn|targi|sali|repertuar|scenariusz|przygotowan|przyjec|utwor|oblok|lod)
+regex ^/(?:category|tag)/.*studniow
+regex ^/(?:category|tag|author|page)/
+regex ^/wp-content/uploads/

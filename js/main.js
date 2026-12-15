@@ -58,6 +58,7 @@
     }
     setTimeout(function () { body.classList.add('is-ready'); }, 1100);
     initReveal();
+    initNearBg();
   }
 
   /* ---------- REVEAL ---------- */
@@ -77,6 +78,23 @@
       });
     }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
     Array.prototype.forEach.call(els, function (el) { io.observe(el); });
+  }
+
+  /* ---------- TŁA SEKCJI DOPIERO W POBLIŻU EKRANU ----------
+     Wstęgi w sekcji O mnie (tło w CSS) pobierają się po loaderze i dopiero, gdy sekcja jest najwyżej ekran pod widokiem,
+     więc nie zabierają łącza zdjęciu z hero. */
+  function initNearBg() {
+    var els = document.querySelectorAll('.about');
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(els, function (el) { el.classList.add('is-near'); });
+      return;
+    }
+    var nio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-near'); nio.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px 100% 0px' });
+    Array.prototype.forEach.call(els, function (el) { nio.observe(el); });
   }
 
   /* ---------- RAIL: skróty sekcji jako delikatne kropki ----------
@@ -264,7 +282,19 @@
   });
 
   /* ---------- PORTFOLIO: filtr + więcej ---------- */
-  var items = Array.prototype.slice.call(document.querySelectorAll('.gallery__item'));
+  var gallery = document.getElementById('gallery');
+  var items = Array.prototype.slice.call(gallery.querySelectorAll('.gallery__item'));
+  /* Na serwerze (szablon PHP) kafelki ponad pierwsze 12 przychodzą w <template data-gallery-more>: nie są częścią strony, więc
+     przeglądarka ich nie buduje i nie pobiera ich zdjęć. Skrypt zna je od początku (filtr i liczba zdjęć działają jak zwykle),
+     a na stronę przenosi je dopiero wtedy, gdy któryś ma się pokazać. W statycznej wersji strony szablonu nie ma. */
+  var moreTpl = gallery.querySelector('template[data-gallery-more]');
+  if (moreTpl) items = items.concat(Array.prototype.slice.call(moreTpl.content.children));
+  function attachMore() {
+    if (!moreTpl) return;
+    items.forEach(function (it) { if (!it.isConnected) gallery.appendChild(it); });
+    moreTpl.parentNode.removeChild(moreTpl);
+    moreTpl = null;
+  }
   var filters = document.querySelectorAll('.filter');
   var moreBtn = document.getElementById('moreBtn');
   var moreWrap = moreBtn.parentElement;
@@ -282,7 +312,6 @@
      (klocek t,b,t), więc nie zużywamy poziomych zdjęć tak, żeby dalej pionowe nie miały miejsca.
      Gdy przewaga pionów jest nie do uniknięcia, zdjęcie w kafelku o innej orientacji
      pokazujemy w całości (klasa is-fit), a wolne pola wypełnia jego rozmyta kopia. */
-  var gallery = document.getElementById('gallery');
   var PORTRAIT = 0.9;
 
   function isPortrait(it) { return parseFloat(it.dataset.ar || '1.5') < PORTRAIT; }
@@ -298,7 +327,9 @@
     var btn = it.querySelector('button');
     var img = it.querySelector('img');
     it.classList.toggle('is-fit', on);
-    if (btn) btn.style.backgroundImage = on && img ? 'url("' + img.src + '")' : '';
+    // rozmyte tło: wystarczy najmniejsza miniatura (pierwsza w srcset), żeby nie pobierać drugiego dużego pliku
+    var bg = img ? (img.currentSrc || (img.getAttribute('srcset') || '').split(' ')[0] || img.src) : '';
+    if (btn) btn.style.backgroundImage = on && bg ? 'url("' + bg + '")' : '';
   }
 
   // p = kolejność kafelków w klocku, t = kolumny, w których stoją wysokie kafelki
@@ -428,6 +459,7 @@
       if (visible) shown++;
       it.classList.toggle('is-hidden', !visible);
     });
+    if (items.some(function (it) { return !it.isConnected && !it.classList.contains('is-hidden'); })) attachMore();
     moreWrap.classList.toggle('is-hidden', total <= limit);
     applyBento();
   }

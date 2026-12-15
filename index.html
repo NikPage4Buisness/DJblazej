@@ -10,7 +10,7 @@
   <link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/montserrat-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/montserrat-normal-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-normal-latin-ext-a.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-loading">
@@ -62,7 +62,7 @@
             <ul class="submenu" id="subBar">
               <li><a href="eventy/">Eventy</a></li>
               <li><a href="studniowki/">Studniówki</a></li>
-              <li><a href="wedding/">Wedding</a></li>
+              <li><a href="wedding/">Wesela</a></li>
             </ul>
           </li>
         </ul>
@@ -100,7 +100,7 @@
             <ul class="submenu" id="subSide">
               <li><a href="eventy/">Eventy</a></li>
               <li><a href="studniowki/">Studniówki</a></li>
-              <li><a href="wedding/">Wedding</a></li>
+              <li><a href="wedding/">Wesela</a></li>
             </ul>
           </li>
           <li><a href="#portfolio" data-nav>Portfolio</a></li>
@@ -142,7 +142,7 @@
           <!-- na telefonie wyższy kadr (głowa i tułów, 1017x1162), bo zdjęcie leży pod całym tekstem; na komputerze i tablecie kadr 1024x924 -->
           <picture>
             <source media="(orientation: portrait) and (max-width: 767px), (max-width: 699px) and (min-height: 521px), (max-aspect-ratio: 9/10) and (max-width: 1199px)"
-                    srcset="assets/hero-cutout-m-1017.webp 1017w, assets/hero-cutout-m-2034.webp 2034w"
+                    srcset="assets/hero-cutout-m-1017.webp 1017w, assets/hero-cutout-m-1360.webp 1360w, assets/hero-cutout-m-2034.webp 2034w"
                     sizes="165vw" width="1017" height="1162">
             <img src="assets/hero-cutout-1024.webp"
                  srcset="assets/hero-cutout-1024.webp 1024w, assets/hero-cutout-2048.webp 2048w"
@@ -156,7 +156,7 @@
     </section>
 
     <!-- 01b SKRÓTY: duplikat menu pod hero, wygląd jak menu na telefonie (ciemne tło, duże wersaliki). Na styku z hero falisty
-         wycięty brzeg (::before w CSS, zmienna --wave-h). „Oferta” rozwija trzy podstrony (Eventy, Studniówki, Wedding).
+         wycięty brzeg (::before w CSS, zmienna --wave-h). „Oferta” rozwija trzy podstrony (Eventy, Studniówki, Wesela).
          data-no-dot: sekcja nie ma własnej kropki w pasku po lewej. -->
     <section class="section menu-sec" id="skroty" data-snap data-no-dot data-label="Skróty" data-theme="dark" aria-label="Skróty do sekcji">
       <div class="menu-sec__inner">
@@ -170,7 +170,7 @@
               <ul class="submenu" id="subSec">
                 <li><a href="eventy/">Eventy</a></li>
                 <li><a href="studniowki/">Studniówki</a></li>
-                <li><a href="wedding/">Wedding</a></li>
+                <li><a href="wedding/">Wesela</a></li>
               </ul>
             </li>
             <li><a href="#portfolio" data-nav>Portfolio</a></li>
@@ -190,7 +190,7 @@
     <!-- 03 O MNIE: Błażej mówi o sobie, więc cały tekst jest jednym cytatem; obok jego zdjęcie (wycięte tło), w tle miękkie wstęgi -->
     <section class="section about" id="oferta" data-snap data-label="O mnie" data-theme="light">
       <figure class="about__portrait" data-reveal>
-        <img src="assets/about-portrait.webp" width="720" height="1840" alt="Błażej Biurkowski siedzi na hokerze ze słuchawkami DJ-skimi w dłoni" loading="lazy" decoding="async">
+        <img src="assets/about-portrait.webp" srcset="assets/about-portrait-360.webp 360w, assets/about-portrait.webp 720w" sizes="auto, (max-width: 767px) 48vw, 400px" width="720" height="1840" alt="Błażej Biurkowski siedzi na hokerze ze słuchawkami DJ-skimi w dłoni" loading="lazy" decoding="async">
       </figure>
       <div class="container about__grid">
         <div class="about__copy">
@@ -506,7 +506,7 @@
             <p>Warszawa i województwo mazowieckie</p>
             <p><a href="tel:+48502169499">+48 502 169 499</a><span class="foot-info__sep" aria-hidden="true">·</span><a href="mailto:info@biurkowski.pl">info@biurkowski.pl</a></p>
           </address>
-          <nav class="foot-links foot-info__nav" aria-label="Oferta"><a href="wedding/">Wedding</a><a href="eventy/">Eventy</a><a href="studniowki/">Studniówki</a></nav>
+          <nav class="foot-links foot-info__nav" aria-label="Oferta"><a href="wedding/">Wesela</a><a href="eventy/">Eventy</a><a href="studniowki/">Studniówki</a></nav>
         </div>
         <p>ⓒ Błażej Biurkowski 2026. Wszelkie prawa zastrzeżone.</p>
         <span class="foot-links"><a href="referencje-dj-blazej/">Referencje</a><a href="polityka-prywatnosci-i-plikow-cookies/">Polityka prywatności</a><button class="foot-links__btn" type="button" data-consent-open>Ustawienia cookies</button></span>

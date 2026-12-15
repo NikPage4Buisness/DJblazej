@@ -143,7 +143,7 @@ function bb_history_restore( $file ) {
 				/* przywrócenie starszej wersji to też zmiana stron: daty zmian (mapa strony) nie cofają się razem z treścią */
 				$restored                     = json_decode( substr( $raw, strlen( BB_GUARD ) ), true );
 				$restored['bb_page_modified'] = isset( $current['bb_page_modified'] ) ? $current['bb_page_modified'] : array();
-				foreach ( array( 'bb_text_overrides', 'bb_img_overrides', 'bb_link_overrides', 'bb_galleries' ) as $k ) {
+				foreach ( array( 'bb_text_overrides', 'bb_img_overrides', 'bb_link_overrides', 'bb_galleries', 'bb_seo_pages', 'bb_custom_pages' ) as $k ) {
 					bb_seo_track_changes( $restored, $k, isset( $current[ $k ] ) ? $current[ $k ] : null, isset( $restored[ $k ] ) ? $restored[ $k ] : null );
 				}
 				return bb_data_write( 'options', $restored );

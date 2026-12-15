@@ -205,6 +205,9 @@ function bb_mail_build( $subject, $message, $headers = array() ) {
 	$out[]   = 'MIME-Version: 1.0';
 	$out[]   = 'Content-Type: text/plain; charset=UTF-8';
 	$out[]   = 'Content-Transfer-Encoding: base64';
+	if ( function_exists( 'bb_staging' ) && bb_staging() ) {
+		$subject = '[WERSJA TESTOWA] ' . $subject;   // wiadomość z wersji testowej strony, nie od klienta
+	}
 	$subject = '=?UTF-8?B?' . base64_encode( str_replace( array( "\r", "\n" ), ' ', (string) $subject ) ) . '?=';
 	$body    = chunk_split( base64_encode( str_replace( array( "\r\n", "\r", "\n" ), array( "\n", "\n", "\r\n" ), (string) $message ) ) );
 	return array( $subject, $body, implode( "\r\n", $out ), '' !== $from ? '-f' . $from : '' );
@@ -447,8 +450,16 @@ function bb_extra_editor_config() {
 	);
 }
 
+require_once __DIR__ . '/staging.php';
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/rest.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/seo.php';
 require_once __DIR__ . '/inquiry.php';
+require_once __DIR__ . '/redirect.php';
+require_once __DIR__ . '/pages.php';
+require_once __DIR__ . '/custom-pages.php';
+require_once __DIR__ . '/seo-admin.php';
+require_once __DIR__ . '/custom-pages-admin.php';
+require_once __DIR__ . '/faq.php';
+require_once __DIR__ . '/faq-admin.php';

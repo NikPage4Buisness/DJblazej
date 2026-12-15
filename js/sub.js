@@ -5,6 +5,42 @@
 (function () {
   'use strict';
 
+  /* ---------- wysokość menu podstrony ----------
+     Menu leży nad zdjęciem nagłówka, a odstęp treści od góry liczy CSS ze zmiennej --subhead-h (style.css ma przybliżenie).
+     Tu wpisujemy zmierzoną wysokość, bo nazwy podstron dodanych w panelu do menu mogą być długie i zająć więcej wierszy. */
+  var subhead = document.querySelector('.subhead');
+  if (subhead) {
+    var lastHead = 0;
+    var setHead = function () {
+      var h = subhead.offsetHeight;
+      if (h && h !== lastHead) {
+        lastHead = h;
+        document.documentElement.style.setProperty('--subhead-h', h + 'px');
+      }
+    };
+    setHead();
+    window.addEventListener('resize', setHead);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHead);
+  }
+
+  /* ---------- tło nagłówka: zdjęcia 2 i 3 dopiero po wczytaniu strony ----------
+     Do zdarzenia load i jeszcze 1,5 s po nim widać tylko pierwsze zdjęcie (bez animacji, CSS), więc zdjęcia 2 i 3 nie zabierają
+     łącza pierwszemu ekranowi. Potem tło dostaje is-ready, a opóźnienia animacji są przesunięte o czas od wejścia na stronę,
+     więc przenikanie idzie dokładnie tak, jakby trwało od początku (drugie zdjęcie wchodzi w 6. sekundzie, jest czas na pobranie). */
+  var subBg = document.querySelector('.subhero__bg');
+  if (subBg) {
+    var startBg = function () {
+      var t = performance.now() / 1000;
+      subBg.classList.add('is-ready');
+      Array.prototype.forEach.call(subBg.querySelectorAll('img'), function (img) {
+        var d = parseFloat(getComputedStyle(img).animationDelay) || 0;
+        img.style.animationDelay = (d - t).toFixed(2) + 's';
+      });
+    };
+    var laterBg = function () { setTimeout(startBg, 1500); };
+    if (document.readyState === 'complete') laterBg(); else window.addEventListener('load', laterBg);
+  }
+
   /* ---------- odsłanianie ---------- */
   var els = document.querySelectorAll('[data-reveal]');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,6 +118,17 @@
   var section = document.querySelector('[data-portfolio]');
   if (!section) return;
   var items = Array.prototype.slice.call(section.querySelectorAll('.sub-gallery__item'));
+  /* zdjęcia ponad pierwsze 12 serwer wysyła w <template data-gallery-more> (bez budowania i pobierania), skrypt przenosi je na stronę,
+     gdy któreś ma się pokazać; w statycznej wersji strony szablonu nie ma (opis w js/main.js) */
+  var moreTpl = section.querySelector('template[data-gallery-more]');
+  if (moreTpl) items = items.concat(Array.prototype.slice.call(moreTpl.content.children));
+  function attachMore() {
+    if (!moreTpl) return;
+    var list = moreTpl.parentNode;
+    items.forEach(function (li) { if (!li.isConnected) list.appendChild(li); });
+    list.removeChild(moreTpl);
+    moreTpl = null;
+  }
   var moreBtn = section.querySelector('[data-more]');
   var filterBtns = Array.prototype.slice.call(section.querySelectorAll('[data-filter]'));
   var PAGE = 12;          // tyle zdjęć widać na start i przybywa po każdym kliknięciu
@@ -102,6 +149,7 @@
     var list = matching();
     items.forEach(function (li) { li.hidden = true; });
     list.forEach(function (li, i) { li.hidden = i >= shown; });
+    if (items.some(function (li) { return !li.isConnected && !li.hidden; })) attachMore();
     if (moreBtn) moreBtn.hidden = list.length <= shown;
   }
   filterBtns.forEach(function (b) {

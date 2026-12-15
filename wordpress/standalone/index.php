@@ -3,33 +3,23 @@
  * Strona DJ Błażej Biurkowski na zwykłym hostingu PHP (bez WordPressa), z edycją na stronie.
  *
  * Ten plik obsługuje wszystkie adresy, które nie są istniejącymi plikami (patrz .htaccess):
- *   /, /eventy/, /studniowki/, /wedding/,
- *   /referencje-dj-blazej/, /polityka-prywatnosci-i-plikow-cookies/   strony (szablony z theme/)
- *   stare adresy poprzedniej strony        przekierowanie 301 na odpowiednik (cms/redirect.php, dane z wordpress/redirects.mjs)
+ *   /, /eventy/, /studniowki/, /wesela/ (w projekcie /wedding/),
+ *   /referencje-dj-blazej/, /polityka-prywatnosci-i-plikow-cookies/   strony (szablony z theme/; adres podstrony można zmienić
+ *                                           w panelu /admin/seo, cms/pages.php)
+ *   podstrony utworzone w panelu            /admin/podstrony (cms/custom-pages.php, szablon theme/page-custom.php)
+ *   stare adresy                            przekierowanie 301 na odpowiednik (cms/redirect.php: panel /admin/przekierowania,
+ *                                           dawne adresy stron i lista ze starej strony z wordpress/redirects.mjs)
  *   /index.php                              przekierowanie 301 na / (bez duplikatu strony głównej)
  *   /sitemap.xml                            mapa strony z datami ostatnich zmian (cms/seo.php)
- *   /admin                                  konto: logowanie, hasło, historia zmian
- *   /cms-api/...                            zapis zmian z edytora
+ *   /admin                                  konto: logowanie, hasło, historia zmian, SEO stron, przekierowania, zapytania
+ *   /cms-api/...                            zapis zmian z edytora i formularz zapytania
  * Zdjęcia, style i skrypty (theme/, uploads/) serwer wysyła bezpośrednio.
+ * Wersja testowa (paczka STAGING=1): wszystko powyżej dopiero po wpisaniu hasła, z noindex (cms/staging.php).
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
 
 require __DIR__ . '/cms/compat.php';
-require __DIR__ . '/cms/redirect.php';
-
-/** Szablony stron: ścieżka => plik szablonu (bez .php) w folderze theme/. */
-function bb_routes() {
-	$file = __DIR__ . '/cms/routes.php';
-	return is_file( $file ) ? (array) include $file : array(
-		'/'           => 'front-page',
-		'/eventy/'    => 'page-eventy',
-		'/studniowki/' => 'page-studniowki',
-		'/wedding/'   => 'page-wedding',
-		'/referencje-dj-blazej/' => 'page-referencje-dj-blazej',
-		'/polityka-prywatnosci-i-plikow-cookies/' => 'page-polityka-prywatnosci-i-plikow-cookies',
-	);
-}
 
 /** Czas ostatniej zmiany treści lub motywu (dla nagłówka Last-Modified: odwiedzający dostają 304, gdy nic się nie zmieniło). */
 function bb_last_modified() {
@@ -59,6 +49,9 @@ function bb_render_page( $template ) {
 			}
 		}
 	}
+	if ( bb_staging() ) {
+		ob_start( 'bb_staging_badge' );   // znaczek „Wersja testowa”
+	}
 	include __DIR__ . '/theme/' . $template . '.php';
 }
 
@@ -73,6 +66,9 @@ function bb_not_found() {
 function bb_run() {
 	$path   = bb_request_path();
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET';
+
+	// wersja testowa: hasło i noindex; wersja produkcyjna pod obcym adresem: noindex (cms/staging.php)
+	bb_staging_gate( $path, $method );
 
 	// drugi wariant domeny (www albo bez www) kierujemy na docelową; tylko zwykłe odczyty (przekierowanie zapisu zgubiłoby dane)
 	if ( ( 'GET' === $method || 'HEAD' === $method ) && 0 !== strpos( $path, '/cms-api/' ) ) {
@@ -106,20 +102,30 @@ function bb_run() {
 		exit;
 	}
 
+	// strona pod bieżącym adresem (adres podstrony może być zmieniony w panelu): strona ma pierwszeństwo przed przekierowaniami
+	// szkic podstrony z panelu widzi tylko zalogowany; odwiedzający dostaje to, co było pod tym adresem wcześniej (przekierowanie albo 404)
 	$routes = bb_routes();
-	if ( isset( $routes[ $path ] ) ) {
-		$GLOBALS['bb_route'] = $path;   // dla canonical, Open Graph i danych strukturalnych (cms/seo.php)
-		bb_render_page( $routes[ $path ] );
+	$id     = bb_page_by_slug( $path );
+	if ( null !== $id && bb_cp_hidden( $id ) ) {
+		$id = null;
+	}
+	if ( null !== $id ) {
+		$GLOBALS['bb_route'] = $id;   // identyfikator strony: dla tytułu, canonical, Open Graph i danych strukturalnych (cms/seo.php)
+		bb_render_page( $routes[ $id ] );
 		return;
 	}
 	// adres bez ukośnika na końcu (np. /eventy) przekierowujemy na właściwy, z parametrami (np. utm_source), żeby pomiar ich nie zgubił
-	if ( isset( $routes[ $path . '/' ] ) ) {
+	if ( null !== bb_page_by_slug( $path . '/' ) && ! bb_cp_hidden( (string) bb_page_by_slug( $path . '/' ) ) ) {
 		bb_redirect_send( home_url( $path . '/' ) . $query );
 	}
-	// stary adres poprzedniej strony (WordPress): 301 na odpowiednik w nowej, żeby zachować pozycje w Google
-	$old = bb_redirect_old( $path );
-	if ( null !== $old ) {
-		bb_redirect_send( home_url( $old ) );
+	// stary adres (z panelu, dawny adres strony albo z poprzedniej strony na WordPressie): 301 od razu na stronę docelową,
+	// z parametrami, żeby zachować pozycje w Google i pomiar kampanii
+	$to = bb_redirect_lookup( $path );
+	if ( null !== $to ) {
+		$final = bb_redirect_resolve( $to );
+		if ( null !== $final ) {
+			bb_redirect_send( bb_redirect_url( $final, $query ) );
+		}
 	}
 	bb_not_found();
 }

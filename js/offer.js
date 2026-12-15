@@ -25,6 +25,25 @@
     var tiles = Array.prototype.slice.call(track.children);
     var n = tiles.length;
     if (n < 3) return;
+    // zdjęcia z tyłu bryły (style.css, „SZYBKOŚĆ”) pobierają się dopiero, gdy karuzela zbliża się do ekranu,
+    // przy pierwszym dotknięciu albo 3 s po załadowaniu strony, żeby na starcie nie zabierały łącza zdjęciu
+    // z nagłówka; obrót i tak pokazuje je dopiero po kilku sekundach
+    var allShown = false, io = null;
+    function showAll() {
+      if (allShown) return;
+      allShown = true;
+      track.classList.add('is-all');
+      loadAll();
+      if (io) io.disconnect();
+    }
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) showAll(); }, { rootMargin: '400px 0px' });
+      io.observe(carousel);
+    }
+    function later() { setTimeout(showAll, 3000); }
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later);
+    ['pointerdown', 'keydown', 'focus'].forEach(function (ev) { carousel.addEventListener(ev, showAll, { once: true }); });
     var valuesList = document.querySelector('.values__copy') || document.querySelector('.values__list');
 
     var THETA = 68;            // kąt między sąsiednimi zdjęciami na obwodzie (stopnie); większy = węższe boki
@@ -214,24 +233,18 @@
       wake();
     });
 
-    // zdjęcia pobieramy, gdy sekcja zbliża się do ekranu; obrót działa tylko, gdy karuzelę widać
+    // zdjęcia pobiera showAll() (na górze, razem z odsłonięciem tylnych ścian); obrót działa tylko, gdy karuzelę widać
     function loadAll() {
       tiles.forEach(function (li) { li.querySelector('img').loading = 'eager'; });
     }
     if ('IntersectionObserver' in window) {
-      var loadIo = new IntersectionObserver(function (entries) {
-        if (!entries.some(function (en) { return en.isIntersecting; })) return;
-        loadIo.disconnect();
-        loadAll();
-      }, { rootMargin: '100% 0px' });
-      loadIo.observe(carousel);
       new IntersectionObserver(function (entries) {
         inView = entries[0].isIntersecting;
         if (inView) wake();
       }, { threshold: .3 }).observe(carousel);
     } else {
       inView = true;
-      loadAll();
+      showAll();
       wake();
     }
 
@@ -333,15 +346,23 @@
     };
     var beamsStop = function () { cancelAnimationFrame(beamRaf); beamRaf = null; };
 
+    // smugi ruszają (i łagodnie się pojawiają) dopiero sekundę po załadowaniu strony: na telefonie skraj sekcji widać
+    // już na starcie, a rysowanie z rozmyciem w każdej klatce zabierałoby procesor zdjęciu z nagłówka (wytyczne SEO, punkt 7)
+    var beamsReady = false;
+    var beamsMaybe = function () { if (beamsReady && beamsVisible) beamsStart(); };
+    var beamsGo = function () { setTimeout(function () { beamsReady = true; beamsMaybe(); }, 1000); };
+    if (document.readyState === 'complete') beamsGo();
+    else window.addEventListener('load', beamsGo);
+
     sizeBeams();
     drawBeams();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         beamsVisible = entries[0].isIntersecting;
-        if (beamsVisible) beamsStart(); else beamsStop();
+        if (beamsVisible) beamsMaybe(); else beamsStop();
       }, { threshold: 0 }).observe(beamsHost);
     } else {
-      beamsStart();
+      beamsVisible = true;
     }
     var beamsResize = null;
     window.addEventListener('resize', function () {

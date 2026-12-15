@@ -38,16 +38,22 @@ function bb_attachment_info( $id ) {
 	if ( ! array_key_exists( $id, $cache ) ) {
 		$cache[ $id ] = null;
 		if ( wp_attachment_is_image( $id ) ) {
-			$large = wp_get_attachment_image_src( $id, 'large' );
-			$full  = wp_get_attachment_url( $id );
+			$large  = wp_get_attachment_image_src( $id, 'large' );
+			$medium = wp_get_attachment_image_src( $id, 'medium' );
+			$full   = wp_get_attachment_url( $id );
 			if ( $large && $full ) {
 				$cache[ $id ] = array(
-					'src'  => (string) $large[0],
-					'w'    => max( 1, (int) $large[1] ),
-					'h'    => max( 1, (int) $large[2] ),
-					'full' => (string) $full,
-					'alt'  => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+					'src'    => (string) $large[0],
+					'w'      => max( 1, (int) $large[1] ),
+					'h'      => max( 1, (int) $large[2] ),
+					'full'   => (string) $full,
+					'alt'    => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+					'srcset' => '',
 				);
+				// mniejszy rozmiar z biblioteki dla zwykłych kafelków (jak miniatury 480 px zdjęć z projektu)
+				if ( $medium && (int) $medium[1] > 0 && (int) $medium[1] < (int) $large[1] && (string) $medium[0] !== (string) $large[0] ) {
+					$cache[ $id ]['srcset'] = $medium[0] . ' ' . (int) $medium[1] . 'w, ' . $large[0] . ' ' . (int) $large[1] . 'w';
+				}
 			}
 		}
 	}
@@ -91,10 +97,18 @@ function bb_gallery_build_item( $entry, $def, $by_key, $map ) {
 		$w        = (int) $it['w'];
 		$h        = (int) $it['h'];
 		$ar       = isset( $it['ar'] ) ? (string) $it['ar'] : '';
+		/* srcset: miniatura 480 px z projektu, o ile klient nie podmienił zdjęcia w edytorze (wtedy jedno zdjęcie) */
+		$img_def  = bb_img_defaults();
+		$img_over = bb_img_overrides();
+		$srcset   = '';
+		if ( ! empty( $img_def[ $k ]['small'] ) && empty( $img_over[ $k ]['url'] ) && $w > 480 ) {
+			$srcset = get_theme_file_uri( $img_def[ $k ]['small'] ) . ' 480w, ' . $r['src'] . ' ' . $w . 'w';
+		}
 		$item     = array(
 			'id'      => $k,
 			'custom'  => false,
 			'att'     => 0,
+			'srcset'  => $srcset,
 			'src'     => $r['src'],
 			'src0'    => $r['src'],
 			'full'    => '' !== $r['full'] ? $r['full'] : $r['src'],
@@ -113,8 +127,9 @@ function bb_gallery_build_item( $entry, $def, $by_key, $map ) {
 		}
 		$att = ! empty( $entry['att'] ) ? bb_attachment_info( $entry['att'] ) : null;
 		if ( $att ) {
-			$item['att']  = absint( $entry['att'] );
-			$item['src']  = $att['src'];
+			$item['att']    = absint( $entry['att'] );
+			$item['srcset'] = $att['srcset'];
+			$item['src']    = $att['src'];
 			$item['full'] = $att['full'];
 			$item['w']    = $att['w'];
 			$item['h']    = $att['h'];
@@ -136,6 +151,7 @@ function bb_gallery_build_item( $entry, $def, $by_key, $map ) {
 		'id'      => (string) $entry['u'],
 		'custom'  => true,
 		'att'     => absint( $entry['att'] ),
+		'srcset'  => $att['srcset'],
 		'src'     => $att['src'],
 		'src0'    => $att['src'],
 		'full'    => $att['full'],
@@ -225,7 +241,22 @@ function bb_gallery_li( $kind, $item, $editable ) {
 	$ed  = $editable ? ' data-bb-item="' . esc_attr( $item['id'] ) . '"' : '';
 	$lbl = ' aria-label="' . esc_attr( bb_gallery_label( $item['alt'] ) ) . '"';
 	$cat = esc_attr( implode( ' ', $item['cats'] ) );
-	$img = '<img src="' . esc_url( $item['src'] ) . '" width="' . (int) $item['w'] . '" height="' . (int) $item['h'] . '" alt="' . esc_attr( $item['alt'] ) . '" loading="lazy" decoding="async">';
+	/* srcset z mniejszą miniaturą: sizes="auto" (przeglądarka bierze szerokość kafelka z układu, bo kafelki mają różne rozmiary),
+	   a dla starszych przeglądarek przybliżenie: pół ekranu na telefonie, ćwierć (galeria główna) albo jedna trzecia (podstrony) na komputerze */
+	$set = '';
+	if ( ! empty( $item['srcset'] ) ) {
+		$parts = array();
+		foreach ( explode( ',', (string) $item['srcset'] ) as $cand ) {
+			$cand = preg_split( '/\s+/', trim( $cand ), 2 );
+			if ( 2 === count( $cand ) && preg_match( '/^\d+w$/', $cand[1] ) ) {
+				$parts[] = esc_url( $cand[0] ) . ' ' . $cand[1];
+			}
+		}
+		if ( $parts ) {
+			$set = ' srcset="' . implode( ', ', $parts ) . '" sizes="auto, ' . ( 'home' === $kind ? '(max-width: 767px) 50vw, 25vw' : '(max-width: 860px) 50vw, 33vw' ) . '"';
+		}
+	}
+	$img = '<img src="' . esc_url( $item['src'] ) . '"' . $set . ' width="' . (int) $item['w'] . '" height="' . (int) $item['h'] . '" alt="' . esc_attr( $item['alt'] ) . '" loading="lazy" decoding="async">';
 	if ( 'home' === $kind ) {
 		$tag = '' !== $item['tag'] ? '<span class="gallery__tag">' . esc_html( $item['tag'] ) . '</span>' : '';
 		echo '<li class="gallery__item" data-cat="' . $cat . '" data-ar="' . esc_attr( $item['ar'] ) . '"' . $ed . '><button data-lb="gallery" data-src="' . esc_url( $item['full'] ) . '" data-caption="' . esc_attr( $item['caption'] ) . '"' . $lbl . '>' . $img . $tag . '</button></li>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -247,15 +278,33 @@ function bb_gallery_js_item( $item ) {
 	);
 }
 
-/** Wypisuje wnętrze listy galerii (używane w szablonach zamiast statycznych kafelków). */
+/** Ile kafelków widać na start (tyle samo pokazuje skrypt galerii przed „Pokaż więcej”: STEP w main.js, PAGE w sub.js). */
+if ( ! defined( 'BB_GALLERY_FIRST' ) ) {
+	define( 'BB_GALLERY_FIRST', 12 );
+}
+
+/**
+ * Wypisuje wnętrze listy galerii (używane w szablonach zamiast statycznych kafelków).
+ * Odwiedzający dostają jako zwykłe kafelki tylko te widoczne na start, a resztę w <template>: przeglądarka nie buduje z nich elementów
+ * strony i nie pobiera zdjęć, dopóki skrypt galerii nie przeniesie ich na stronę (po „Pokaż więcej” albo zmianie filtra).
+ * Zalogowany edytor dostaje wszystkie kafelki od razu (okno „Galeria” i podmiana zdjęć działają na całej liście).
+ */
 function bb_gallery( $gid ) {
 	$res = bb_gallery_resolve( $gid );
 	if ( ! $res ) {
 		return;
 	}
 	$editable = is_user_logged_in() && current_user_can( 'edit_pages' );
-	foreach ( $res['items'] as $item ) {
+	$first    = $editable ? count( $res['items'] ) : BB_GALLERY_FIRST;
+	foreach ( array_slice( $res['items'], 0, $first ) as $item ) {
 		bb_gallery_li( $res['def']['kind'], $item, $editable );
+	}
+	if ( count( $res['items'] ) > $first ) {
+		echo '<template data-gallery-more>' . "\n";
+		foreach ( array_slice( $res['items'], $first ) as $item ) {
+			bb_gallery_li( $res['def']['kind'], $item, false );
+		}
+		echo "</template>\n";
 	}
 	if ( $editable ) {
 		$cats = array();

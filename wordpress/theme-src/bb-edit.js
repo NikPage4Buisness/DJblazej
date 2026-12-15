@@ -250,11 +250,16 @@
   }
 
   function uploadFile(file) {
-    var name = (file.name || 'zdjecie.jpg').replace(/[^\w.\-]+/g, '_');
+    // Nazwa pliku z komputera zostaje nazwą na serwerze (SEO): bez polskich znaków, bo nagłówek HTTP przyjmuje tylko ASCII;
+    // pełna nazwa idzie też w filename* (UTF-8), z którego korzysta wersja na zwykły hosting.
+    var raw = file.name || 'zdjecie.jpg';
+    var name = raw.replace(/[łŁ]/g, 'l');
+    if (name.normalize) name = name.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    name = name.replace(/[^\w.\-]+/g, '-').replace(/-{2,}/g, '-');
     return fetch(cfg.restMedia, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'X-WP-Nonce': cfg.nonce, 'Content-Disposition': 'attachment; filename="' + name + '"', 'Content-Type': file.type || 'image/jpeg' },
+      headers: { 'X-WP-Nonce': cfg.nonce, 'Content-Disposition': 'attachment; filename="' + name + '"; filename*=UTF-8\'\'' + encodeURIComponent(raw), 'Content-Type': file.type || 'image/jpeg' },
       body: file
     }).then(function (r) {
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });

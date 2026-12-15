@@ -40,4 +40,4 @@ DirectoryIndex index.php
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set X-Frame-Options "SAMEORIGIN"
-{{HSTS}}</IfModule>
+{{HSTS}}{{STAGING}}</IfModule>
