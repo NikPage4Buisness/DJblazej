@@ -44,6 +44,7 @@ function bb_cp_places() {
 /** Rodzaje bloków (sekcji). */
 function bb_cp_block_types() {
 	return array(
+		'sketch'   => 'Szkic strony (obszary na tekst i zdjęcia)',
 		'text'     => 'Tekst',
 		'gallery'  => 'Galeria zdjęć',
 		'opinions' => 'Opinie z Referencji',
@@ -102,7 +103,9 @@ function bb_cp_block_norm( $b ) {
 		't'  => $t,
 		'h2' => bb_cp_cut( isset( $b['h2'] ) ? $b['h2'] : '', 150 ),
 	);
-	if ( 'text' === $t ) {
+	if ( 'sketch' === $t ) {
+		$out['cells'] = bb_sk_cells_norm( isset( $b['cells'] ) ? $b['cells'] : array() );
+	} elseif ( 'text' === $t ) {
 		$out['body'] = bb_cp_cut( isset( $b['body'] ) ? $b['body'] : '', 20000, true );
 	} elseif ( 'gallery' === $t ) {
 		$out['items'] = array();
@@ -229,8 +232,9 @@ function bb_cp_description( $p ) {
 	$text = bb_cp_plain( $p['lead'] );
 	if ( '' === $text ) {
 		foreach ( $p['blocks'] as $b ) {
-			if ( 'text' === $b['t'] && '' !== trim( $b['body'] ) ) {
-				$text = bb_cp_plain( $b['body'] );
+			$body = 'sketch' === $b['t'] ? bb_sk_first_text( $b ) : ( 'text' === $b['t'] ? $b['body'] : '' );
+			if ( '' !== trim( $body ) ) {
+				$text = bb_cp_plain( $body );
 				break;
 			}
 		}
@@ -547,7 +551,13 @@ function bb_cp_blocks() {
 	$gallery = false;
 	foreach ( $p['blocks'] as $b ) {
 		$n++;
-		if ( 'text' === $b['t'] ) {
+		if ( 'sketch' === $b['t'] ) {
+			$html = bb_sk_render( $b, $p );
+			if ( '' === $html && '' === $b['h2'] ) {
+				continue;
+			}
+			echo '<section class="sub-sec cp-sec cp-sec--sketch"><div class="sub-sec__inner">' . bb_cp_h2( $b, $n ) . ( '' !== $html ? '<div class="cp-sk"><div class="cp-sk__grid">' . $html . '</div></div>' : '' ) . "</div></section>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		} elseif ( 'text' === $b['t'] ) {
 			if ( '' === trim( $b['body'] ) && '' === $b['h2'] ) {
 				continue;
 			}

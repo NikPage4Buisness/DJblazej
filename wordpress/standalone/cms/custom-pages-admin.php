@@ -4,8 +4,8 @@
  *
  * Tworzenie: nazwa i adres (np. /dj-na-weselu/), rodzaj (usługa, poradnik, inna). Powstaje szkic z gotowym układem sekcji.
  * Edycja: nazwa w menu i okruszkach, strona nadrzędna, miejsce linku (menu i stopka, sama stopka, bez linku), H1, wstęp, zdjęcie
- * główne z opisem ALT, rodzaj wydarzenia wybrany w formularzu i sekcje (tekst, galeria, opinie, FAQ) z przyciskami do dodawania,
- * przesuwania i usuwania. Działa bez JavaScriptu: każdy przycisk zapisuje cały formularz i wykonuje swoją czynność.
+ * główne z opisem ALT, rodzaj wydarzenia wybrany w formularzu i sekcje (szkic strony, tekst, galeria, opinie, FAQ) z przyciskami do
+ * dodawania (na końcu i w wycięciach „Wstaw sekcję tutaj” między sekcjami), przesuwania i usuwania. Szkic strony: cms/sketch-admin.php. Działa bez JavaScriptu: każdy przycisk zapisuje cały formularz i wykonuje swoją czynność.
  * Usunięcie opublikowanej podstrony dopisuje przekierowanie 301 z jej adresu na stronę nadrzędną albo główną
  * (gdy pod tym adresem nie ma innego przekierowania, np. ze starej strony).
  */
@@ -14,12 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Układ sekcji nowej podstrony według rodzaju (szablon z wytycznych: tekst, galeria, opinie, FAQ). */
+/** Układ sekcji nowej podstrony według rodzaju (szablon z wytycznych: szkic strony z miejscem na tekst i zdjęcie, galeria, opinie, FAQ). */
 function bb_cp_starter_blocks( $kind ) {
 	$text = array(
-		't'    => 'text',
-		'h2'   => '',
-		'body' => '',
+		't'     => 'sketch',
+		'h2'    => '',
+		'cells' => bb_sk_starter_cells(),
 	);
 	if ( 'usluga' === $kind ) {
 		return array(
@@ -298,7 +298,9 @@ function bb_cp_from_post( $id, $cur, &$errors ) {
 			't'  => $t,
 			'h2' => isset( $b['h2'] ) ? $b['h2'] : '',
 		);
-		if ( 'text' === $t ) {
+		if ( 'sketch' === $t ) {
+			$row['cells'] = bb_sk_from_post( $i, isset( $b['cells'] ) && is_array( $b['cells'] ) ? $b['cells'] : array(), $id, $errors );
+		} elseif ( 'text' === $t ) {
 			$row['body'] = isset( $b['body'] ) ? $b['body'] : '';
 		} elseif ( 'gallery' === $t ) {
 			$row['items'] = array();
@@ -357,12 +359,32 @@ function bb_cp_from_post( $id, $cur, &$errors ) {
 	return $new;
 }
 
-/** Czynność przycisku (dodanie, przesunięcie, usunięcie sekcji albo zdjęcia). Wynik: kotwica do przewinięcia po zapisie. */
+/** Nowa, pusta sekcja podanego rodzaju (szkic dostaje dwa puste okna: tekst i zdjęcie). */
+function bb_cp_blank_block( $type ) {
+	$new = array(
+		't'  => $type,
+		'h2' => '',
+	);
+	if ( 'sketch' === $type ) {
+		$new['cells'] = bb_sk_starter_cells();
+	} elseif ( 'text' === $type ) {
+		$new['body'] = '';
+	} elseif ( 'opinions' === $type ) {
+		$new['ids'] = array();
+	} else {
+		$new['items'] = array();
+	}
+	return $new;
+}
+
+/** Czynność przycisku (dodanie, wstawienie, przesunięcie, usunięcie sekcji, zdjęcia albo obszaru szkicu). Wynik: kotwica do przewinięcia po zapisie. */
 function bb_cp_apply_op( &$p, $op ) {
 	$blocks = $p['blocks'];
 	$n      = count( $blocks );
-	if ( preg_match( '/^add:(text|gallery|opinions|faq)$/', $op, $m ) ) {
-		if ( 'gallery' === $m[1] ) {
+	if ( preg_match( '/^(add|ins):(?:(\d+):)?(sketch|text|gallery|opinions|faq)$/', $op, $m ) ) {
+		$type = $m[3];
+		$at   = 'ins' === $m[1] && '' !== $m[2] ? min( (int) $m[2], $n ) : $n;   // add: na końcu, ins:N: przed sekcją o numerze N
+		if ( 'gallery' === $type ) {
 			foreach ( $blocks as $i => $b ) {
 				if ( 'gallery' === $b['t'] ) {
 					return '#blok-' . $i;   // jedna galeria na podstronę
@@ -372,19 +394,16 @@ function bb_cp_apply_op( &$p, $op ) {
 		if ( $n >= 30 ) {
 			return '';
 		}
-		$new = array(
-			't'  => $m[1],
-			'h2' => '',
-		);
-		if ( 'text' === $m[1] ) {
-			$new['body'] = '';
-		} elseif ( 'opinions' === $m[1] ) {
-			$new['ids'] = array();
-		} else {
-			$new['items'] = array();
+		array_splice( $p['blocks'], $at, 0, array( bb_cp_blank_block( $type ) ) );
+		return '#blok-' . $at;
+	}
+	if ( preg_match( '/^skadd:(\d+):(text|photo)$/', $op, $m ) && (int) $m[1] < $n && 'sketch' === $blocks[ (int) $m[1] ]['t'] ) {
+		$b    = (int) $m[1];
+		$cell = bb_sk_new_cell( $p['blocks'][ $b ]['cells'], $m[2] );
+		if ( null !== $cell ) {
+			$p['blocks'][ $b ]['cells'][] = $cell;
 		}
-		$p['blocks'][] = $new;
-		return '#blok-' . $n;
+		return '#blok-' . $b;
 	}
 	if ( preg_match( '/^(up|down|del):(\d+)$/', $op, $m ) && (int) $m[2] < $n ) {
 		$i = (int) $m[2];
@@ -474,7 +493,7 @@ function bb_cp_admin_list( $admin, $form, $error, $msg ) {
 	$site = rtrim( (string) bb_seo_data()['site'], '/' );
 	return '<h1>Podstrony</h1>'
 		. '<p class="muted">Nowe podstrony usług i poradniki z gotowego szablonu podstrony (wygląd, menu, formularz zapytania i stopka jak na podstronie Wesela).'
-		. ' Treść układasz z sekcji: tekst, galeria, opinie z Referencji, pytania i odpowiedzi. Tytuł, opis i obrazek podglądu ustawiasz w <a href="' . bb_h( $admin . '/seo' ) . '">SEO stron</a>.</p>'
+		. ' Treść układasz z sekcji: szkic strony (zaznaczasz obszary na tekst i zdjęcia, każdy można przesunąć i zmienić), tekst, galeria, opinie z Referencji, pytania i odpowiedzi. Tytuł, opis i obrazek podglądu ustawiasz w <a href="' . bb_h( $admin . '/seo' ) . '">SEO stron</a>.</p>'
 		. $msg
 		. ( '' !== $rows ? '<ul class="list list--seo">' . $rows . '</ul>' : '<p>Nie ma jeszcze podstron utworzonych w panelu.</p>' )
 		. '<h2 id="nowa">Nowa podstrona</h2>'
@@ -502,7 +521,9 @@ function bb_cp_admin_block( $i, $b, $n ) {
 		. '<input type="hidden" name="' . $f . '[t]" value="' . bb_h( $b['t'] ) . '">'
 		. '<label for="cp-h2-' . $i . '">Nagłówek sekcji (H2)</label>'
 		. '<input type="text" id="cp-h2-' . $i . '" name="' . $f . '[h2]" maxlength="150" value="' . bb_h( $b['h2'] ) . '">';
-	if ( 'text' === $b['t'] ) {
+	if ( 'sketch' === $b['t'] ) {
+		$out .= '<p class="hint">Nagłówek jest opcjonalny: napis nad szkicem, np. „Dlaczego warto?”. Puste: sekcja bez nagłówka.</p>' . bb_sk_admin_block( $i, $b );
+	} elseif ( 'text' === $b['t'] ) {
 		$out .= '<p class="hint">Nagłówek z ważnymi słowami, np. „Ile kosztuje DJ na wesele?”. Puste: sekcja bez nagłówka.</p>'
 			. '<label for="cp-body-' . $i . '">Tekst</label><textarea id="cp-body-' . $i . '" name="' . $f . '[body]" rows="12">' . bb_h( $b['body'] ) . '</textarea>';
 	} elseif ( 'gallery' === $b['t'] ) {
@@ -594,10 +615,6 @@ function bb_cp_admin_form( $admin, $id, $p, $errors, $msg ) {
 	$before  = null !== $before ? bb_redirect_resolve( $before ) : null;
 	$types   = array( '' => 'Bez wyboru (klient wybiera sam)' ) + bb_inquiry_types();
 	$parents = array( '' => 'Brak (okruszki: Strona główna / ta podstrona)' ) + bb_cp_parent_options( $id );
-	$blocks  = '';
-	foreach ( $p['blocks'] as $i => $b ) {
-		$blocks .= bb_cp_admin_block( $i, $b, count( $p['blocks'] ) );
-	}
 	$has_gallery = false;
 	foreach ( $p['blocks'] as $b ) {
 		$has_gallery = $has_gallery || 'gallery' === $b['t'];
@@ -606,6 +623,32 @@ function bb_cp_admin_form( $admin, $id, $p, $errors, $msg ) {
 	foreach ( bb_cp_block_types() as $t => $label ) {
 		if ( 'gallery' !== $t || ! $has_gallery ) {
 			$add .= '<button type="submit" class="btn--light btn--small" name="op" value="add:' . $t . '">+ ' . bb_h( $label ) . '</button>';
+		}
+	}
+	/* wycięcie między sekcjami: przycisk „Wstaw sekcję tutaj” rozwija wybór rodzaju nowej sekcji w tym miejscu */
+	$slot   = function ( $at ) use ( $p, $has_gallery ) {
+		if ( count( $p['blocks'] ) >= 30 ) {
+			return '';
+		}
+		$btns = '';
+		foreach ( bb_cp_block_types() as $t => $label ) {
+			if ( 'gallery' !== $t || ! $has_gallery ) {
+				$btns .= '<button type="submit" class="btn--light btn--small" name="op" value="ins:' . $at . ':' . $t . '">' . bb_h( $label ) . '</button>';
+			}
+		}
+		return '<details class="cp-ins" id="wstaw-' . $at . '"><summary><span>+ Wstaw sekcję tutaj</span></summary><div class="cp-ins__types">' . $btns . '</div></details>';
+	};
+	$blocks = '';
+	$has_sk = false;
+	foreach ( $p['blocks'] as $i => $b ) {
+		$blocks .= $slot( $i ) . bb_cp_admin_block( $i, $b, count( $p['blocks'] ) );
+		$has_sk  = $has_sk || 'sketch' === $b['t'];
+	}
+	$blocks .= $slot( count( $p['blocks'] ) );
+	$skerr   = '';
+	foreach ( $errors as $k => $v ) {
+		if ( 0 === strpos( (string) $k, 'sk_file_' ) ) {
+			$skerr .= '<p class="field-err">' . bb_h( $v ) . '</p>';
 		}
 	}
 	$image = (int) $p['image'];
@@ -650,8 +693,9 @@ function bb_cp_admin_form( $admin, $id, $p, $errors, $msg ) {
 		. '</fieldset>'
 
 		. '<h2 id="sekcje">Sekcje</h2>'
-		. '<p class="hint">Sekcje pokazują się w tej kolejności między nagłówkiem a formularzem zapytania (formularz, telefon i e-mail są na dole każdej podstrony). Puste sekcje są pomijane.</p>'
-		. bb_cp_admin_help() . $err( 'faq' ) . $err( 'gal_files' )
+		. '<p class="hint">Sekcje pokazują się w tej kolejności między nagłówkiem a formularzem zapytania (formularz, telefon i e-mail są na dole każdej podstrony). Puste sekcje są pomijane.'
+		. ' Nową sekcję wstawisz w dowolnym miejscu przyciskiem „Wstaw sekcję tutaj” między sekcjami.</p>'
+		. bb_cp_admin_help() . $err( 'faq' ) . $err( 'gal_files' ) . $skerr
 		. $blocks
 		. '<div class="cp-add"><span>Dodaj sekcję:</span>' . $add . '</div>'
 		. '<div class="cp-save"><button type="submit" name="op" value="save">Zapisz</button><button type="submit" name="op" value="view" class="btn--light">Zapisz i zobacz</button></div>'
@@ -659,7 +703,8 @@ function bb_cp_admin_form( $admin, $id, $p, $errors, $msg ) {
 		. '<form method="post" onsubmit="return confirm(\'Usunąć podstronę „' . bb_h( str_replace( array( "'", '\\' ), '', bb_cp_name( $p ) ) ) . '”? Tego nie da się cofnąć poza historią zmian.' . ( $p['pub'] ? ' Jej adres przekieruje na stronę nadrzędną albo główną.' : '' ) . '\')">'
 		. bb_admin_form_nonce() . '<input type="hidden" name="action" value="delete"><button type="submit" class="btn--light">Usuń podstronę</button></form>'
 		. '<p><a class="btn btn--light" href="' . bb_h( $admin . '/podstrony' ) . '">Wróć do listy podstron</a></p>'
-		. '<script>(function(){var f=document.querySelector(\'input[name="image_file"]\'),u=document.getElementById("cp-upload");if(f&&u){f.addEventListener("change",function(){if(f.files.length){u.checked=true;}});}})();</script>';
+		. '<script>(function(){var f=document.querySelector(\'input[name="image_file"]\'),u=document.getElementById("cp-upload");if(f&&u){f.addEventListener("change",function(){if(f.files.length){u.checked=true;}});}})();</script>'
+		. ( $has_sk ? '<script>' . bb_sk_admin_script() . '</script>' : '' );
 }
 
 /* ---------- /admin/podstrony ---------- */

@@ -332,9 +332,9 @@ zamieniają się same, a zajęte adresy (inne strony, `/admin/` itp.) są odrzuc
 
 | Rodzaj | Sekcje na start | Dane dla Google |
 | --- | --- | --- |
-| Usługa (oferta) | tekst, galeria, opinie, pytania i odpowiedzi | Service (nazwa z H1) |
-| Poradnik (artykuł) | tekst, pytania i odpowiedzi | Article z datą publikacji i zmiany |
-| Inna | tekst | tylko okruszki |
+| Usługa (oferta) | szkic strony, galeria, opinie, pytania i odpowiedzi | Service (nazwa z H1) |
+| Poradnik (artykuł) | szkic strony, pytania i odpowiedzi | Article z datą publikacji i zmiany |
+| Inna | szkic strony | tylko okruszki |
 
 Nowa podstrona to **szkic**: widzi ją tylko zalogowany (z paskiem „Szkic: odwiedzający jeszcze nie widzą tej podstrony” i linkiem do edycji), ma `noindex` i nie ma jej w menu ani w mapie strony.
 Odwiedzający pod tym adresem dostają 404, a gdy adres był dotąd przekierowaniem (np. stary adres z WordPressa), przekierowanie działa dalej aż do publikacji.
@@ -348,7 +348,19 @@ Po zmianie stanu na **Opublikowana** strona działa dla wszystkich, ma pierwsze�
 - **Strona nadrzędna** (np. Wesela): okruszki „Strona główna / Wesela / Nazwa” na stronie i w danych dla Google. Podstrona z własnymi podstronami nie może mieć nadrzędnej (najwyżej dwa poziomy).
 - **Nagłówek strony**: H1 (jeden na stronie; długi tekst sam dostaje mniejszą czcionkę), wstęp pod nim, zdjęcie główne w tle z opisem ALT (nowy plik albo zdjęcie z biblioteki)
   albo nagłówek bez zdjęcia, rodzaj wydarzenia wybrany na start w formularzu zapytania.
-- **Sekcje**: każda ma nagłówek H2 (z niego powstaje kotwica, np. `[cennik](#cennik)`), strzałki do zmiany kolejności i usuwanie; „Dodaj sekcję” na dole.
+- **Sekcje**: każda ma nagłówek H2 (z niego powstaje kotwica, np. `[cennik](#cennik)`), strzałki do zmiany kolejności i usuwanie. Nową sekcję dodaje się na dole („Dodaj sekcję”)
+  albo w dowolnym miejscu: między sekcjami jest przerywana linia z przyciskiem **„+ Wstaw sekcję tutaj”**, który rozwija wybór rodzaju sekcji.
+  - *Szkic strony* (domyślny pierwszy układ każdej nowej podstrony): kratka 24 kolumn, na której zaznacza się **obszary na tekst i na zdjęcia**. Przeciągnięcie myszką (albo palcem)
+    po wolnych kratkach tworzy obszar wybranego rodzaju (przełącznik „Zaznaczam: obszar tekstu / obszar zdjęcia”), samo kliknięcie wolnego miejsca tworzy obszar o domyślnym rozmiarze
+    (tekst 12 na 5 kratek, zdjęcie 10 na 10). Obszar przesuwa się przeciągając, a **powiększa i pomniejsza uchwytami w rogach** (albo strzałkami: strzałki przesuwają,
+    Shift ze strzałkami zmienia rozmiar; można też wpisać liczby w „Położenie i rozmiar”). Obszary nie nachodzą na siebie. Kliknięcie obszaru otwiera jego pola obok szkicu:
+    - *obszar tekstu*: tekst z tym samym formatowaniem co zwykła sekcja tekstu, czcionki strony (tekst w kroju do czytania, „Nagłówek” i „Duży nagłówek” w kroju nagłówków)
+      i **rozmiar czcionki**: Mały, Normalny, Duży, Nagłówek, Duży nagłówek;
+    - *obszar zdjęcia*: zdjęcie z komputera albo z biblioteki, opis ALT, **obramowanie** (bez ramki oraz trzy rodzaje: cienka ramka z odstępem, passe-partout z cieniem, zaokrąglona
+      czyli owal albo koło), dopasowanie (wypełnij okno albo pokaż całe zdjęcie) i kadr (suwaki: które miejsce zdjęcia zostaje w oknie).
+    Na stronie obszary stoją dokładnie tak jak na szkicu (wiersze rosną razem z tekstem, więc długi tekst nigdy nie wychodzi poza obszar), a **na telefonie (do 760 px)
+    układają się jeden pod drugim, od góry do dołu**. Puste obszary (tekst bez treści, zdjęcie bez pliku) nie są pokazywane. Opis strony w Google bierze pierwszy tekst ze szkicu.
+    Bez JavaScriptu każdy obszar ma pola z liczbami i przyciski „Dodaj obszar tekstu / zdjęcia”, więc panel działa też bez skryptu. Najwyżej 60 obszarów w jednym szkicu.
   - *Tekst*: pusty wiersz zaczyna nowy akapit, `### Podtytuł` to nagłówek H3, `- pozycja` lista punktowana, `1. pozycja` lista numerowana, `**ważne**` pogrubienie,
     `[tekst linku](/eventy/)` link do podstrony, `[zadzwoń](tel:+48502169499)`, `[napisz](mailto:...)`, `[Instagram](https://...)` (inna strona otwiera się w nowej karcie).
     Ściąga jest w formularzu („Jak formatować tekst”). Link do podstrony, której adres się później zmieni, sam prowadzi pod nowy adres. Inny kod HTML jest pokazywany jako zwykły tekst.
@@ -357,7 +369,7 @@ Po zmianie stanu na **Opublikowana** strona działa dla wszystkich, ma pierwsze�
   - *Opinie z Referencji*: zaznacza się wybrane opinie z listy 58 opinii strony Referencje; pod nimi link „Wszystkie opinie”.
   - *Pytania i odpowiedzi (FAQ)*: pary pytanie i odpowiedź (odpowiedź z tym samym formatowaniem co tekst). Odpowiedzi są w kodzie strony (zwinięte tylko wizualnie),
     a Google dostaje je też jako dane FAQPage.
-- Limity: 100 podstron, 30 sekcji na podstronie, 120 zdjęć w galerii, 40 pytań.
+- Limity: 100 podstron, 30 sekcji na podstronie, 60 obszarów w szkicu, 120 zdjęć w galerii, 40 pytań.
 
 **SEO podstrony**: tytuł „Nazwa | DJ Błażej Biurkowski” i opis ze wstępu (albo z pierwszego tekstu, ok. 155 znaków) powstają same. Zmienia się je, razem z adresem
 i obrazkiem podglądu linku, w `/admin` → **SEO stron** (podstrona ma tam oznaczenie „podstrona z panelu”, a jej H1 zmienia się w formularzu podstrony).

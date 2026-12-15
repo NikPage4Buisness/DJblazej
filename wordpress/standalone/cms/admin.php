@@ -70,6 +70,7 @@ function bb_admin_page( $title, $body, $wide = false ) {
 		. '.cp-qa{margin-top:14px;padding:12px;border:1px solid #e5e5e5;border-radius:10px;background:#fff}.cp-qa label:first-child{margin-top:0}.cp-qa--new{border-style:dashed}'
 		. '.cp-help{margin:12px 0;padding:12px 16px;border-radius:10px;background:#f4f4f4;font-size:14px}.cp-help code{padding:1px 5px;border-radius:5px;background:#fff;font-size:13px}.cp-help ul{padding-left:20px}'
 		. '@media (max-width:560px){.cp-photo{grid-template-columns:80px 1fr}.cp-save{margin-inline:-20px;padding-inline:20px}}@media (max-width:440px){.cp-photo{grid-template-columns:1fr}.cp-photo .cp-thumb{max-width:200px}}'
+		. bb_sk_admin_css()
 		. '</style></head><body><div class="card' . ( $wide ? ' card--wide' : '' ) . '">' . $body . '</div></body></html>';
 	exit;
 }
