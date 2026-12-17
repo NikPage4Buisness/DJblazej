@@ -46,8 +46,9 @@ export const form = {
   minSeconds: 3
 };
 
-/* Obrazek podglądu linku dla stron bez własnego */
-export const defaultImage = 'assets/og/home.jpg';
+/* Obrazek podglądu linku (Facebook, Messenger, WhatsApp, iMessage…): ten sam na wszystkich stronach, jak hero strony głównej.
+   Źródło do edycji tekstu: wordpress/og/dj-blazej-biurkowski.html. Inny obrazek dla jednej strony: panel /admin/seo. */
+export const defaultImage = 'assets/og/dj-blazej-biurkowski.jpg';
 
 /* Ustawienia podstron (identyfikator strony => ustawienia):
    service  nazwa usługi do bloku Service w danych strukturalnych,
@@ -55,10 +56,10 @@ export const defaultImage = 'assets/og/home.jpg';
             na nowy, a linki w menu, canonical, mapa strony i przekierowania ze starej strony idą za nowym. Klient może go jeszcze
             zmienić w panelu (/admin/seo). /wedding/ ma adres /wesela/: pary szukają w Google „wesele”, nie „wedding”. */
 export const pages = {
-  '/': { image: 'assets/og/home.jpg' },
-  '/wedding/': { slug: '/wesela/', image: 'assets/og/wedding.jpg', service: 'Oprawa muzyczna wesel: DJ, wodzirej i muzycy na żywo' },
-  '/eventy/': { image: 'assets/og/eventy.jpg', service: 'Oprawa muzyczna i techniczna eventów i konferencji' },
-  '/studniowki/': { image: 'assets/og/studniowki.jpg', service: 'Oprawa muzyczna i techniczna studniówek' },
-  '/referencje-dj-blazej/': { image: 'assets/og/referencje.jpg' },
+  '/': {},
+  '/wedding/': { slug: '/wesela/', service: 'Oprawa muzyczna wesel: DJ, wodzirej i muzycy na żywo' },
+  '/eventy/': { service: 'Oprawa muzyczna i techniczna eventów i konferencji' },
+  '/studniowki/': { service: 'Oprawa muzyczna i techniczna studniówek' },
+  '/referencje-dj-blazej/': {},
   '/polityka-prywatnosci-i-plikow-cookies/': {}
 };

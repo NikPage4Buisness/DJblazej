@@ -192,13 +192,6 @@ function bb_seo_image_preview( $id ) {
 	if ( is_array( $og ) && ! empty( $og['f'] ) ) {
 		return bb_uploads_url( $og['f'] );
 	}
-	$custom = bb_custom_page( $id );
-	if ( null !== $custom && $custom['image'] ) {
-		$src = wp_get_attachment_image_src( $custom['image'], 'large' );
-		if ( $src ) {
-			return $src[0];   // podstrona z panelu: jej zdjęcie główne
-		}
-	}
 	$data = bb_seo_data();
 	$page = isset( $data['pages'][ $id ] ) ? $data['pages'][ $id ] : array();
 	return get_theme_file_uri( ! empty( $page['image'] ) ? $page['image'] : $data['defaultImage'] );

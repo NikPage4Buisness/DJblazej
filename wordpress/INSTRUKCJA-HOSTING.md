@@ -237,7 +237,7 @@ Ustawienia są w `wordpress/seo.mjs` (dane firmy, identyfikator GTM, obrazki pod
 (klient może je nadpisać w panelu, opis niżej). Przy budowaniu paczki trafiają do `cms/seo-data.php`, a `cms/seo.php` wstawia je do każdej strony:
 
 - **canonical** z adresem strony (bez parametrów typu `?utm_source`), więc wszystkie warianty adresu liczą się w Google jako jedna strona,
-- **Open Graph i Twitter** (tytuł, opis, obrazek 1200 × 630 z `assets/og/` albo z panelu): ładny podgląd linku na Facebooku, Messengerze, WhatsAppie i w innych serwisach,
+- **Open Graph i Twitter** (tytuł, opis, obrazek 1200 × 630, ten sam na wszystkich stronach: połowa twarzy, monogram i nazwa jak w hero; plik `assets/og/dj-blazej-biurkowski.jpg`, albo własny z panelu): ładny podgląd linku na Facebooku, Messengerze, WhatsAppie i w innych serwisach,
 - **dane strukturalne JSON-LD**: firma (EntertainmentBusiness: nazwa, adres w Sochaczewie, obszar Warszawa i województwo mazowieckie, telefon, e-mail, logo,
   profile społecznościowe) na każdej stronie, WebSite na stronie głównej, Service na stronach Wesela, Eventy i Studniówki (i podstronach z panelu typu „Usługa”) oraz okruszki (BreadcrumbList:
   Strona główna → podstrona) na każdej podstronie. Bez ocen gwiazdkowych: Google nie pokazuje ich dla opinii wystawianych sobie samemu na własnej stronie,
@@ -274,8 +274,9 @@ Wyniki Lighthouse (telefon, łącze symulowane jak w PageSpeed Insights, mediany
 Dane od prawdziwych użytkowników (sekcja „Sprawdź, jak działa strona u Twoich użytkowników” i raport „Podstawowe wskaźniki internetowe” w Search Console)
 pojawiają się po ok. 28 dniach ruchu.
 
-Obrazki podglądu (`assets/og/*.jpg`) i ikony (`assets/icons/`) są w repozytorium. Zdjęcie na stronie i obrazek podglądu linku to dwie osobne rzeczy:
-nowy obrazek podglądu klient ustawia w panelu (`/admin` → SEO stron → „Obrazek podglądu linku”).
+Obrazek podglądu (`assets/og/dj-blazej-biurkowski.jpg`, wspólny dla wszystkich stron, także podstron z panelu) i ikony (`assets/icons/`) są w repozytorium.
+Tekst na obrazku jest w pliku źródłowym `wordpress/og/dj-blazej-biurkowski.html` (po zmianie zrób z niego zrzut 1200 × 630 i zapisz jako JPG). Zdjęcie na stronie i obrazek podglądu linku to dwie osobne rzeczy:
+osobny obrazek dla jednej strony klient ustawia w panelu (`/admin` → SEO stron → „Obrazek podglądu linku”).
 **Dane strukturalne (wytyczne, punkt 9)** są sprawdzone lokalnie na wszystkich stronach serwisu i na przykładowych podstronach z panelu (usługa z FAQ i poradnik):
 poprawny JSON, wymagane pola Google dla firmy, usługi, okruszków, artykułu i FAQ, dane zgodne z tym, co widać na stronie (adres, telefon, e-mail w stopce
 i w polityce prywatności, nazwy i adresy w okruszkach, pytania i odpowiedzi), bez ocen gwiazdkowych. Oficjalne narzędzia potrzebują publicznego adresu, więc
@@ -304,7 +305,7 @@ Wersji testowej nie da się tak sprawdzić (hasło i `noindex`): w razie potrzeb
 - **Adres kanoniczny (canonical)**: zostaw pusty (strona wskazuje samą siebie). Inny adres tylko dla strony, która jest kopią innej; taka strona wypada z mapy strony.
 - **Ukryj stronę przed wyszukiwarkami (noindex)**: strona działa, ale dostaje `<meta name="robots" content="noindex, follow">` i znika z mapy strony.
 - **Obrazek podglądu linku**: nowy plik albo zdjęcie wgrane wcześniej przez edytor. Panel przycina je do 1200 × 630 px (środek kadru, trochę powyżej środka) i zapisuje
-  w `uploads/og/`. Mniejsze niż 600 px szerokości dostaje ostrzeżenie. „Obrazek z projektu strony” wraca do pliku z `assets/og/`.
+  w `uploads/og/`. Mniejsze niż 600 px szerokości dostaje ostrzeżenie. „Obrazek z projektu strony” wraca do wspólnego obrazka z `assets/og/`.
   Facebook pamięta stary podgląd: po zmianie wklej adres strony w Sharing Debuggerze i kliknij „Pobierz ponownie”.
 - **Przywróć ustawienia z projektu**: czyści wszystkie pola strony (także adres, wtedy strona wraca pod adres z projektu, a ostatni adres przekierowuje na niego).
 

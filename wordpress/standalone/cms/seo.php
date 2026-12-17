@@ -42,7 +42,7 @@ function bb_seo_url( $path ) {
 	return rtrim( isset( $data['site'] ) ? (string) $data['site'] : '', '/' ) . home_url( $path );
 }
 
-/** Pełny adres pliku motywu (np. assets/og/home.jpg). */
+/** Pełny adres pliku motywu (np. assets/og/dj-blazej-biurkowski.jpg). */
 function bb_seo_asset( $relative ) {
 	$data = bb_seo_data();
 	return rtrim( isset( $data['site'] ) ? (string) $data['site'] : '', '/' ) . get_theme_file_uri( $relative );
@@ -59,14 +59,7 @@ function bb_seo_image( $route ) {
 	if ( is_array( $og ) && ! empty( $og['f'] ) && is_file( bb_root() . '/uploads/' . $og['f'] ) ) {
 		return array( rtrim( (string) $data['site'], '/' ) . bb_uploads_url( $og['f'] ), (int) $og['w'], (int) $og['h'] );
 	}
-	/* podstrona z panelu: jej zdjęcie główne (rozmiar large, do 1024 px) */
-	$custom = function_exists( 'bb_custom_page' ) ? bb_custom_page( $route ) : null;
-	if ( null !== $custom && $custom['image'] ) {
-		$src = wp_get_attachment_image_src( $custom['image'], 'large' );
-		if ( $src ) {
-			return array( rtrim( (string) $data['site'], '/' ) . $src[0], (int) $src[1], (int) $src[2] );
-		}
-	}
+	/* strony bez własnego obrazka z panelu (także podstrony z panelu): obrazek z projektu, ten sam na całej stronie */
 	$page = isset( $data['pages'][ $route ] ) ? $data['pages'][ $route ] : array();
 	return array( bb_seo_asset( ! empty( $page['image'] ) ? $page['image'] : $data['defaultImage'] ), 1200, 630 );
 }
