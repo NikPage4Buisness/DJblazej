@@ -34,13 +34,38 @@ function bb_link_defaults() {
 	return bb_read_json( 'links.json' );
 }
 
+/**
+ * Zdjęcia, którym w projekcie zmienił się plik albo opis, mają nowy klucz. Podmiana zapisana przez klienta pod starym kluczem
+ * przechodzi na nowy, inaczej na stronę wróciłoby zdjęcie z projektu. Stary klucz => nowy klucz.
+ */
+function bb_img_migrate( $over ) {
+	$moved = array(
+		'i3bd326fb7' => 'i0f67297e3', // Eventy: Konferencje (nowy opis).
+		'i2141c999e' => 'i307afdbe6', // Wesela: ekrany telewizyjne (lżejsze pliki tv1 do tv6).
+		'i0142ff547' => 'ic6452bea1',
+		'i76d6ee953' => 'i3f86dc320',
+		'i547feaba9' => 'i56c99abef',
+		'i68f066a28' => 'i2e607d0fa',
+		'i32c18e661' => 'ia4f91c8e7',
+	);
+	if ( ! is_array( $over ) ) {
+		return array();
+	}
+	foreach ( $moved as $old => $new ) {
+		if ( isset( $over[ $old ] ) ) {
+			if ( ! isset( $over[ $new ] ) ) {
+				$over[ $new ] = $over[ $old ];
+			}
+			unset( $over[ $old ] );
+		}
+	}
+	return $over;
+}
+
 function bb_img_overrides() {
 	static $over = null;
 	if ( null === $over ) {
-		$over = get_option( 'bb_img_overrides', array() );
-		if ( ! is_array( $over ) ) {
-			$over = array();
-		}
+		$over = bb_img_migrate( get_option( 'bb_img_overrides', array() ) );
 	}
 	return $over;
 }
@@ -166,11 +191,8 @@ function bb_rest_save_images( WP_REST_Request $request ) {
 	}
 
 	$defaults = bb_img_defaults();
-	$over     = get_option( 'bb_img_overrides', array() );
-	if ( ! is_array( $over ) ) {
-		$over = array();
-	}
-	$saved = array();
+	$over     = bb_img_migrate( get_option( 'bb_img_overrides', array() ) );
+	$saved    = array();
 
 	foreach ( $items as $key => $item ) {
 		$key = sanitize_key( (string) $key );

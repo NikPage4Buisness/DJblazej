@@ -348,6 +348,26 @@ ${PAGES.map(([route, tpl]) => `\t${`'${route}'`.padEnd(15)}=> '${tpl}',`).join('
   }
 }
 
+/* Uprawnienia w zip: budowa na Windows zapisuje foldery jako 777 i pliki jako 666, a „Rozpakuj” w panelu hostingu przenosi je na serwer.
+   Ustawiamy 755 i 644 w spisie plików zipa (zawartość zostaje bez zmian). */
+function zipPermissions(zipPath) {
+  const b = fs.readFileSync(zipPath);
+  let end = b.length - 22;
+  while (end >= 0 && b.readUInt32LE(end) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('Uszkodzony zip: ' + zipPath);
+  const count = b.readUInt16LE(end + 10);
+  let off = b.readUInt32LE(end + 16);
+  for (let i = 0; i < count; i++) {
+    if (b.readUInt32LE(off) !== 0x02014b50) throw new Error('Uszkodzony spis plików zipa: ' + zipPath);
+    const nameLen = b.readUInt16LE(off + 28);
+    const folder = b[off + 46 + nameLen - 1] === 0x2f;
+    b[off + 5] = 3; // uprawnienia w formacie Unix
+    b.writeUInt32LE((((folder ? 0o40755 : 0o100644) << 16) | (folder ? 0x10 : 0)) >>> 0, off + 38);
+    off += 46 + nameLen + b.readUInt16LE(off + 30) + b.readUInt16LE(off + 32);
+  }
+  fs.writeFileSync(zipPath, b);
+}
+
 function zip(zipName, dir, entries) {
   const zipPath = path.join(outDir, zipName);
   fs.rmSync(zipPath, { force: true });
@@ -356,6 +376,7 @@ function zip(zipName, dir, entries) {
   } else {
     execFileSync('zip', ['-rq', zipPath, ...entries], { cwd: dir, stdio: 'inherit' });
   }
+  zipPermissions(zipPath);
   return (fs.statSync(zipPath).size / 1048576).toFixed(1);
 }
 

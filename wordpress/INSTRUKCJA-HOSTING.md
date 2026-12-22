@@ -156,7 +156,7 @@ Różnice względem WordPressa:
    **Przed wgraniem porównaj pliki na serwerze z repozytorium** (`theme/`, `cms/`, `index.php`, `.htaccess`): jeśli ktoś zmienił coś ręcznie na serwerze
    (np. dopisał kod GTM do szablonu), aktualizacja to nadpisze. Takie zmiany trzeba najpierw przenieść do projektu (GTM jest już w `wordpress/seo.mjs`).
 2. Wgraj zawartość `djblazej-hosting-aktualizacja.zip` na hosting **z nadpisaniem** istniejących plików. Ta paczka celowo nie ma folderów `data/` i `uploads/`,
-   więc zmiany klienta (teksty, zdjęcia, galerie, konto) zostają.
+   więc zmiany klienta (teksty, zdjęcia, galerie, konto) zostają. Paczki zapisują uprawnienia 755 dla folderów i 644 dla plików; foldery z `777` na serwerze (z wcześniejszego wgrania) warto ręcznie zmienić na 755 i sprawdzić zapis w edytorze.
 3. Po aktualizacji odśwież stronę z Ctrl+F5. Jeśli w nowej wersji zmieniły się teksty w projekcie, zmiany klienta dla tych tekstów mogą przestać obowiązywać
    (klucz tekstu zależy od jego treści domyślnej), dlatego po wdrożeniu teksty zmienia klient w edytorze, a my zmieniamy kod i wygląd.
 
@@ -387,13 +387,13 @@ a zdjęcia galerii doczytują się przy przewijaniu.
 
 Najczęstsze pytania z odpowiedziami pokazują się **na każdej stronie**: na stronie głównej w sekcji Kontakt tuż nad stopką, na podstronach (także w polityce prywatności i na podstronach dodanych w panelu) na końcu strony, pod formularzem zapytania.
 Pytania rozwijają się po kliknięciu, a odpowiedzi są w kodzie strony, więc widzi je też Google. Pytania są wspólne dla wszystkich stron.
-- Dopóki nikt nie zapisze FAQ w panelu, na stronie jest **cztery pytania przykładowe** (termin, rodzaje wydarzeń, obszar działania, nagłośnienie). Przed publikacją warto je przejrzeć i zamienić na własne.
+- Dopóki nikt nie zapisze FAQ w panelu, sekcja jest **ukryta na wszystkich stronach**, a w panelu czekają **cztery pytania przykładowe** (termin, rodzaje wydarzeń, obszar działania, nagłośnienie). Klient przegląda je i poprawia, zaznacza „Pokazuj sekcję FAQ na stronie” i zapisuje: dopiero wtedy FAQ pojawia się nad stopką.
 - W panelu: poprawa każdego pytania i odpowiedzi, przyciski „↑ Wyżej” i „↓ Niżej” (kolejność na stronie), „Usuń pytanie” (z potwierdzeniem), puste pole „Nowe pytanie” na końcu listy i przycisk „Zapisz i dodaj kolejne”.
   Każde pytanie potrzebuje odpowiedzi (i odwrotnie), pusty zestaw pól jest pomijany. Można też zmienić nagłówek sekcji (domyślnie „Najczęstsze pytania”) albo odznaczyć „Pokazuj sekcję FAQ na stronie”, żeby schować ją na wszystkich stronach bez kasowania pytań.
 - Odpowiedź ma to samo lekkie formatowanie co sekcje podstron z panelu: pusty wiersz to nowy akapit, `- pozycja` lista, `**ważne**` pogrubienie, `[tekst](adres)` link (ściąga „Jak formatować tekst” jest w formularzu). Inny kod HTML jest pokazywany jako zwykły tekst.
 - Limity: 40 pytań, pytanie do 300 znaków, odpowiedź do 4000 znaków, nagłówek do 80 znaków.
 - Dla zalogowanego pod FAQ na stronie jest link „Edytuj pytania i odpowiedzi w panelu” (odwiedzający go nie widzą).
-- Dane są w `data/options.php` (opcja `bb_faq`) i trafiają do historii zmian, więc poprzednią wersję FAQ można przywrócić w „Historii zmian”. Zapis pustej listy chowa sekcję i nie przywraca pytań przykładowych.
+- Dane są w `data/options.php` (opcja `bb_faq`) i trafiają do historii zmian, więc poprzednią wersję FAQ można przywrócić w „Historii zmian”. Zapis pustej listy chowa sekcję i nie przywraca pytań przykładowych (bez zapisu FAQ jest ukryte, z pytaniami przykładowymi w panelu).
 - Jeśli podstrona z panelu ma własną sekcję pytań, jej nagłówek („Najczęstsze pytania”) może się powtórzyć z nagłówkiem FAQ ze stopki. Wtedy zmień nagłówek jednego z nich (FAQ ze stopki w panelu FAQ, pytania podstrony w jej sekcji).
 - Dane strukturalne FAQPage dla Google dotyczą tylko pytań z sekcji podstrony z panelu; FAQ ze stopki ich nie dodaje (jest taki sam na każdej stronie, a Google ogranicza rozszerzone wyniki z pytaniami).
 

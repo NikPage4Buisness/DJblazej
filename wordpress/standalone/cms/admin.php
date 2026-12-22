@@ -33,7 +33,7 @@ function bb_admin_page( $title, $body, $wide = false ) {
 		. 'label{display:block;margin:14px 0 4px;font-weight:600}input[type=text],input[type=password]{width:100%;padding:12px 14px;border:1px solid #bbb;border-radius:10px;font:inherit}'
 		. 'button,.btn{display:inline-block;margin-top:18px;padding:12px 20px;border:0;border-radius:10px;background:#e0262f;color:#fff;font-family:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}'
 		. 'button:hover,.btn:hover{background:#f0343d}.btn--light{background:#eee;color:#111;margin-top:8px}.btn--light:hover{background:#ddd}'
-		. '.err{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fdecec;color:#9b1c1c}.ok{margin:12px 0;padding:10px 14px;border-radius:10px;background:#e8f7ee;color:#14663a}'
+		. '.err{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fdecec;color:#9b1c1c}.ok{margin:12px 0;padding:10px 14px;border-radius:10px;background:#e8f7ee;color:#14663a}.warn{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fff6dc;color:#7a4b00}'
 		. '.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}ul.list{list-style:none;margin:10px 0;padding:0}ul.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}'
 		. 'ul.list button{margin:0;padding:8px 14px;font-size:14px}a{color:#c01820}'
 		. '.card--wide{width:min(860px,100%)}body:has(.card--wide){align-items:flex-start}'

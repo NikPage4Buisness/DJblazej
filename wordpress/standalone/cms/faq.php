@@ -3,8 +3,9 @@
  * Sekcja FAQ (najczęstsze pytania) nad stopką każdej strony (główna, podstrony, polityka prywatności i podstrony z panelu).
  *
  * Pytania i odpowiedzi edytuje się w panelu /admin/faq (cms/faq-admin.php). Dane są w opcji bb_faq, więc podlegają tej samej
- * historii zmian co reszta treści (/admin/history). Dopóki opcja nie istnieje (nikt nie zapisał FAQ w panelu), pokazują się
- * cztery pytania przykładowe z bb_faq_defaults(). Zapis pustej listy albo wyłączenie sekcji chowa FAQ na wszystkich stronach.
+ * historii zmian co reszta treści (/admin/history). Dopóki opcja nie istnieje (nikt nie zapisał FAQ w panelu), sekcja jest UKRYTA:
+ * w panelu czekają cztery pytania przykładowe z bb_faq_defaults(), które klient przegląda, poprawia, zaznacza „Pokazuj sekcję FAQ”
+ * i zapisuje. Zapis pustej listy albo wyłączenie sekcji chowa FAQ na wszystkich stronach.
  *
  * Miejsce w szablonach wstawia budowa paczki (wordpress/build-standalone.mjs, navHooks): na stronie głównej przed stopką
  * w sekcji Kontakt, na podstronach na końcu <main> (po formularzu zapytania).
@@ -18,10 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Ile pytań może być na liście (i ile pól z panelu przetwarzamy). */
 define( 'BB_FAQ_MAX', 40 );
 
-/** Pytania przykładowe: tylko to, co strona już mówi (formularz, telefon, rodzaje wydarzeń, obszar działania, sprzęt). */
+/** Pytania przykładowe: tylko to, co strona już mówi (formularz, telefon, rodzaje wydarzeń, obszar działania, sprzęt).
+ *  Sekcja jest ukryta, dopóki klient nie sprawdzi odpowiedzi i jej nie włączy w panelu. */
 function bb_faq_defaults() {
 	return array(
-		'show'  => true,
+		'show'  => false,
 		'title' => 'Najczęstsze pytania',
 		'items' => array(
 			array(
@@ -70,7 +72,7 @@ function bb_faq_norm( $raw ) {
 	return $out;
 }
 
-/** Bieżące FAQ: zapisane w panelu albo przykładowe, gdy nikt jeszcze niczego nie zapisał. */
+/** Bieżące FAQ: zapisane w panelu albo przykładowe (ukryte), gdy nikt jeszcze niczego nie zapisał. */
 function bb_faq() {
 	$raw = get_option( 'bb_faq', false );
 	return is_array( $raw ) ? bb_faq_norm( $raw ) : bb_faq_defaults();

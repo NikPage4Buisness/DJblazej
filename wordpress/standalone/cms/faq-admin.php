@@ -80,7 +80,7 @@ function bb_faq_admin_form( $admin, $form, $errors, $msg ) {
 	return '<h1>FAQ: najczęstsze pytania</h1>'
 		. '<p class="muted">Pytania i odpowiedzi pokazują się nad stopką każdej strony. Na stronie rozwijają się po kliknięciu, a odpowiedzi są w kodzie strony, więc widzi je też Google.'
 		. ' <a href="' . bb_h( bb_page_url( '/' ) . '#faq' ) . '" target="_blank" rel="noopener">Zobacz na stronie</a></p>'
-		. ( $stored ? '' : '<p class="hint">Teraz na stronie są pytania przykładowe. Zmień je albo dopisz własne i zapisz, a zastąpią przykładowe.</p>' )
+		. ( $stored ? '' : '<div class="warn"><strong>FAQ jest teraz ukryte: na stronie nie ma żadnych pytań.</strong> Poniżej są pytania przykładowe. Sprawdź odpowiedzi i popraw je albo dopisz własne, zaznacz „Pokazuj sekcję FAQ na stronie” i kliknij „Zapisz”, a sekcja pojawi się nad stopką każdej strony.</div>' )
 		. $msg . ( $errors ? '<div class="err">Popraw zaznaczone pola. Nic nie zostało zapisane' . ( ! empty( $errors['form'] ) ? ': ' . bb_h( $errors['form'] ) : '.' ) . '</div>' : '' )
 		. '<form method="post" class="seo-form cp-form" novalidate>' . bb_admin_form_nonce()
 		. '<button type="submit" name="op" value="save" class="cp-default" tabindex="-1" aria-hidden="true">Zapisz</button>'
